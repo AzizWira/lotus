@@ -1,0 +1,1 @@
+<img class="encoer-icon" src="{{ asset("images/".$name.".svg") }}" alt="" aria-hidden="true">

@@ -1,0 +1,6 @@
+const CACHE='encoer-static-v1';const ASSETS=['/offline.html','/images/app-192.png','/images/pattern.svg'];
+self.addEventListener('install',e=>{e.waitUntil(caches.open(CACHE).then(c=>c.addAll(ASSETS)));self.skipWaiting()});
+self.addEventListener('activate',e=>e.waitUntil(caches.keys().then(keys=>Promise.all(keys.filter(k=>k!==CACHE).map(k=>caches.delete(k)))).then(()=>self.clients.claim())));
+self.addEventListener('fetch',e=>{if(e.request.method!=='GET'||new URL(e.request.url).origin!==self.location.origin)return;if(e.request.mode==='navigate'){e.respondWith(fetch(e.request).catch(()=>caches.match('/offline.html')))}else if(ASSETS.some(p=>new URL(e.request.url).pathname===p)){e.respondWith(caches.match(e.request).then(r=>r||fetch(e.request)))}});
+self.addEventListener('push',e=>{let data={};try{data=e.data.json()}catch{};e.waitUntil(self.registration.showNotification(data.title||'ENCOER.ID',{body:data.body||'Ada kabar baru untukmu.',icon:'/images/app-192.png',badge:'/images/app-192.png',tag:data.tag,data:{url:data.url||'/notifications'}}))});
+self.addEventListener('notificationclick',e=>{e.notification.close();let url=new URL(e.notification.data?.url||'/notifications',self.location.origin);if(url.origin!==self.location.origin)url=new URL('/notifications',self.location.origin);e.waitUntil(clients.openWindow(url.href))});

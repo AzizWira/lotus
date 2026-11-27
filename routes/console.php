@@ -1,0 +1,5 @@
+<?php use Illuminate\Support\Facades\Schedule; Schedule::command('invoices:refresh-penalties')->dailyAt('00:05'); Schedule::command('orders:mark-unclaimed')->dailyAt('00:15');
+
+\Illuminate\Support\Facades\Artisan::command('encoer:recap',function(\App\Services\BatchRecapService $s){$s->generate();$this->info('Rekap per batch diperbarui.');});
+Schedule::command('encoer:recap')->dailyAt('01:00');
+\Illuminate\Support\Facades\Artisan::command('encoer:vapid',function(){ $keys=\Minishlink\WebPush\VAPID::createVapidKeys();$env=file_get_contents(base_path('.env'));foreach(['VAPID_PUBLIC_KEY'=>$keys['publicKey'],'VAPID_PRIVATE_KEY'=>$keys['privateKey']] as $k=>$v){$env=preg_replace('/^'.$k.'=.*\R?/m','',$env);$env.="\n$k=$v\n";}file_put_contents(base_path('.env'),$env);$this->info('Kunci VAPID disimpan di .env.');});

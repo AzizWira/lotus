@@ -1,0 +1,119 @@
+# =========================================================
+# Environment / Secrets
+# =========================================================
+
+/.env
+/.env.*
+!/.env.example
+
+/auth.json
+
+
+# =========================================================
+# Dependencies
+# =========================================================
+
+/vendor/
+/node_modules/
+
+
+# =========================================================
+# Laravel Public / Runtime
+# =========================================================
+
+/public/hot
+/public/storage
+
+/storage/*.key
+
+/storage/app/private/*
+!/storage/app/private/.gitignore
+
+/storage/app/public/*
+!/storage/app/public/.gitignore
+
+/storage/framework/cache/data/*
+!/storage/framework/cache/data/.gitignore
+
+/storage/framework/sessions/*
+!/storage/framework/sessions/.gitignore
+
+/storage/framework/views/*
+!/storage/framework/views/.gitignore
+
+/storage/framework/testing/*
+!/storage/framework/testing/.gitignore
+
+/storage/logs/*
+!/storage/logs/.gitignore
+
+
+# =========================================================
+# Laravel Bootstrap Cache
+# =========================================================
+
+/bootstrap/cache/*
+!/bootstrap/cache/.gitignore
+
+
+# =========================================================
+# Local Database
+# =========================================================
+
+/database/*.sqlite
+
+
+# =========================================================
+# PHPUnit
+# =========================================================
+
+/.phpunit.result.cache
+/.phpunit.cache/
+
+
+# =========================================================
+# Local Development Tools
+# =========================================================
+
+/ngrok.exe
+
+
+# =========================================================
+# IDE / Editor
+# =========================================================
+
+/.idea/
+/.vscode/
+/.fleet/
+
+
+# =========================================================
+# OS Files
+# =========================================================
+
+.DS_Store
+Thumbs.db
+
+
+# =========================================================
+# Logs / Temporary Files
+# =========================================================
+
+*.log
+*.tmp
+*.temp
+*.bak
+*.swp
+
+
+# =========================================================
+# Package Manager Logs
+# =========================================================
+
+npm-debug.log*
+yarn-debug.log*
+yarn-error.log*
+pnpm-debug.log*
+ACCESS.local.txt
+/build-*.py
+/qa/
