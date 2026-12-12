@@ -7,6 +7,7 @@ use Illuminate\Support\Facades\DB;
 class Lotus
 {
     public const FANDOMS = ['LADS', 'Genshin', 'HSR', 'Anime'];
+    public const CATALOG_LOCATIONS = ['PO' => 'Pre-order', 'CN' => 'Ready CN', 'INA' => 'Ready INA'];
     public const MERCH = ['fanmerch' => 'Fanmerch', 'official' => 'Official merch'];
     public const PROOF_STAGES = ['co' => 'Proof CO', 'cn' => 'Arrived CN', 'ina' => 'Arrived INA'];
     public const SIZES = ['small', 'medium', 'big'];

@@ -14,6 +14,27 @@
     navToggle?.setAttribute('aria-expanded','false');
   }));
 
+  nav?.closest('.nav')?.addEventListener('keydown',event=>{
+    if(event.key!=='Escape'||!nav.classList.contains('open')) return;
+    nav.classList.remove('open');
+    navToggle.setAttribute('aria-expanded','false');
+    navToggle.focus();
+  });
+
+  const catalogType=q('[data-catalog-type]');
+  const catalogLocation=q('[data-catalog-location]');
+  if(catalogType && catalogLocation){
+    const syncCatalogType=()=>{
+      if(catalogLocation.value) catalogType.value=catalogLocation.value==='PO'?'po':'ready';
+    };
+    catalogLocation.addEventListener('change',syncCatalogType);
+    catalogType.addEventListener('change',()=>{
+      const locationType=catalogLocation.value==='PO'?'po':'ready';
+      if(catalogType.value && catalogType.value!==locationType) catalogLocation.value='';
+    });
+    syncCatalogType();
+  }
+
   const closeToast=toast=>{
     if(!toast) return;
     toast.classList.add('toast-hide');
@@ -169,7 +190,16 @@
     const symbol=productCountry.selectedOptions?.[0]?.dataset.currencySymbol||'';
     qa('[data-foreign-price-label]').forEach(label=>label.textContent=`Harga mata uang asal (${symbol})`);
   };
-  productType?.addEventListener('change',syncProductRequirements);
+  const productLocation=q('[data-product-location]');
+  productType?.addEventListener('change',()=>{
+    if(productLocation && productType.value==='po') productLocation.value='PO';
+    if(productLocation?.value==='PO' && productType.value==='ready') productLocation.value='';
+    syncProductRequirements();
+  });
+  productLocation?.addEventListener('change',()=>{
+    if(productLocation.value) productType.value=productLocation.value==='PO'?'po':'ready';
+    syncProductRequirements();
+  });
   productCountry?.addEventListener('change',syncProductCurrencySymbol);
   syncProductRequirements();
   syncProductCurrencySymbol();

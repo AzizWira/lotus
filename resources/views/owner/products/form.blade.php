@@ -118,7 +118,15 @@
         <div class="field"><label>Event PO</label><select class="select" name="lotus_event_id"><option value="">Tanpa event</option>@foreach($lotusEvents as $event)<option value="{{ $event->id }}" @selected(old('lotus_event_id',$product->lotus_event_id)==$event->id)>{{ $event->name }}</option>@endforeach</select></div>
 <div class="field"><label>Fandom</label><select class="select" name="fandom"><option value="">Pilih fandom</option>@foreach(\App\Support\Lotus::FANDOMS as $value)<option @selected(old('fandom',$product->fandom)===$value)>{{ $value }}</option>@endforeach</select></div>
 <div class="field"><label>Merchandise</label><select class="select" name="merch_type"><option value="">Pilih jenis</option>@foreach(\App\Support\Lotus::MERCH as $value=>$label)<option value="{{ $value }}" @selected(old('merch_type',$product->merch_type)===$value)>{{ $label }}</option>@endforeach</select></div>
-<div class="field"><label>Lokasi stok ready</label><select class="select" name="ready_location"><option value="">Pilih lokasi</option>@foreach(['CN','INA'] as $value)<option value="{{ $value }}" @selected(old('ready_location',$product->ready_location)===$value)>Ready {{ $value }}</option>@endforeach</select></div>
+        <div class="field">
+            <label for="product-location">Pre-order atau lokasi stok</label>
+            <select id="product-location" class="select" name="ready_location" data-product-location>
+                <option value="">Pilih lokasi</option>
+                @foreach(\App\Support\Lotus::CATALOG_LOCATIONS as $value => $label)
+                    <option value="{{ $value }}" @selected(old('ready_location', ($product->type ?? 'po') === 'po' ? 'PO' : $product->ready_location) === $value)>{{ $label }}</option>
+                @endforeach
+            </select>
+        </div>
 <label class="invoice-check"><input type="checkbox" name="benefit_required" value="1" @checked(old('benefit_required',$product->benefit_required))> Benefit + Batch wajib saat checkout</label>
 <p class="small muted">Payment 1 sebesar harga barang penuh dengan batas upload bukti dua jam sejak checkout.</p>
         <div class="field full">

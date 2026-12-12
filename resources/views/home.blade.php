@@ -18,11 +18,14 @@
   </div>
   <div class="section-head"><div><h2>Jelajahi katalog</h2></div></div>
   <div class="actions">
-    @foreach(\App\Support\Lotus::FANDOMS as $fandom)<a class="btn btn-soft" href="{{ route('catalog.index', ['fandom'=>$fandom]) }}">{{ $fandom }}</a>@endforeach
-    @foreach(\App\Support\Lotus::MERCH as $key=>$label)<a class="btn btn-neutral" href="{{ route('catalog.index', ['merch_type'=>$key]) }}">{{ $label }}</a>@endforeach
-    <a class="btn btn-neutral" href="{{ route('catalog.index', ['type'=>'po']) }}">Pre-order</a>
-    <a class="btn btn-neutral" href="{{ route('catalog.index', ['ready_location'=>'CN']) }}">Ready CN</a>
-    <a class="btn btn-neutral" href="{{ route('catalog.index', ['ready_location'=>'INA']) }}">Ready INA</a>
+    @foreach(\App\Support\Lotus::FANDOMS as $fandom)
+      <a class="btn btn-soft" href="{{ route('catalog.index', ['fandom' => $fandom]) }}">{{ $fandom }}</a>
+    @endforeach
+  </div>
+  <div class="actions lotus-location-links">
+    @foreach(\App\Support\Lotus::CATALOG_LOCATIONS as $location => $label)
+      <a class="btn btn-neutral" href="{{ route('catalog.index', ['ready_location' => $location]) }}">{{ $label }}</a>
+    @endforeach
   </div>
 </section>
 <section class="container encoer-section"><div class="love-banner"><div><div class="overline">A LITTLE NOTE FROM US</div><h2>Menunggu jadi lebih menyenangkan.</h2><p>Pesanan, tagihan, dan perjalanan barangmu tersimpan rapi.<br>Jadi kamu bisa fokus menantikan paket kesayangan.</p><a class="btn btn-primary" href="/register">Gabung rumah wishlist</a></div><div class="love-stamp"><x-encoer-icon name="heart"/><span>care in<br>every parcel</span></div></div></section>

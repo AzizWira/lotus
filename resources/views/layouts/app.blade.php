@@ -61,7 +61,8 @@
                 <a href="{{ route('lotus.policy', 'faq') }}">FAQ</a>
             </nav>
         </details>
-        <nav class="navlinks" data-nav>
+        <nav id="main-navigation" class="navlinks" data-nav aria-label="Navigasi utama">
+            <span class="mobile-menu-heading">Menu utama</span>
 
             <a class="{{ request()->routeIs('home') ? 'active' : '' }}" href="{{ route('home') }}">Home</a>
 
@@ -99,6 +100,13 @@
                 @endif
 
             @endauth
+            <div class="mobile-policy-links">
+                <span class="mobile-menu-heading">Informasi Lotus</span>
+                <a href="{{ route('lotus.proof') }}">Galeri Proof</a>
+                <a href="{{ route('lotus.policy', 'terms') }}">Syarat dan Ketentuan</a>
+                <a href="{{ route('lotus.policy', 'refund') }}">Kebijakan Refund</a>
+                <a href="{{ route('lotus.policy', 'faq') }}">FAQ</a>
+            </div>
 
         </nav>
 
@@ -135,7 +143,7 @@
 
 
 
-        <button class="mobile-toggle" type="button" data-nav-toggle aria-label="Buka menu" aria-expanded="false"><x-encoer-icon name="menu" /></button>
+        <button class="mobile-toggle" type="button" data-nav-toggle aria-controls="main-navigation" aria-label="Menu utama" aria-expanded="false"><x-encoer-icon name="menu" /></button>
 
     </div>
 

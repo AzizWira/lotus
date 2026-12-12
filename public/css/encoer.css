@@ -18,6 +18,21 @@ body{background:#fcf9f5 url('/images/pattern.svg');font-family:'DM Sans',sans-se
 .lotus-menu summary {list-style:none;cursor:pointer;padding:8px;border-radius:8px;background:#f2e9f6}
 .lotus-menu nav {position:absolute;right:0;top:100%;z-index:60;background:#fffdfb;border:1px solid #e8deeb;border-radius:12px;padding:10px;min-width:210px;box-shadow:0 8px 25px #705b4520}
 .lotus-menu nav a {display:block;padding:9px 12px}
+.mobile-menu-heading,.mobile-policy-links {display:none}
+.lotus-location-links {margin-top:12px}
+@media(max-width:980px) {
+  .lotus-menu {display:none}
+  .nav {gap:8px}
+  .nav .mobile-toggle {margin-left:0;background:#fffdfb}
+  .navlinks {top:100%;max-height:calc(100dvh - 160px);overflow:auto;gap:4px}
+  .mobile-policy-links {display:grid;gap:4px;border-top:1px solid var(--line);margin-top:4px;padding-top:6px}
+  .mobile-menu-heading {display:block;padding:6px 12px;color:#745a6c;font-size:.72rem;font-weight:700}
+}
+@media(max-width:400px) {
+  .topbar .brand {gap:6px}
+  .topbar .brand img.brand-logo {width:42px;height:42px}
+  .topbar .brand-short {font-size:18px!important}
+}
 .lotus-events {display:grid;grid-template-columns:repeat(auto-fit,minmax(min(230px,100%),1fr));gap:18px}
 .lotus-event {overflow:hidden;text-decoration:none;background:#f1eaf6;padding:0}
 .lotus-event img {display:block;width:100%;aspect-ratio:2.4;max-height:445px;object-fit:cover}

@@ -63,6 +63,11 @@ class DemoSeederTest extends TestCase
         $this->get('/')->assertOk()->assertSee($event->name)
             ->assertSee(LotusArtwork::EVENT)->assertDontSee('storage/images/lotus-event.svg');
 
+        $this->get(route('catalog.index', ['ready_location' => 'PO']))
+            ->assertOk()->assertSee('CORTIS 2nd EP Album')->assertDontSee('Character Keyring');
+        $this->get(route('catalog.index', ['type' => 'po']))
+            ->assertOk()->assertSee('CORTIS 2nd EP Album')->assertDontSee('Character Keyring');
+
         $product = Product::where('slug', 'demo-japan-character-keyring')->firstOrFail();
         $this->get(route('catalog.index'))->assertOk()
             ->assertSee('images/lotus/keyrings.webp')->assertSee('images/lotus/acrylic-stand.webp');

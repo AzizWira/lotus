@@ -28,6 +28,23 @@ class ProductValidationTest extends TestCase
         $this->assertDatabaseMissing('products', ['name' => 'PO Tanpa Close']);
     }
 
+    public function test_preorder_location_selects_the_preorder_workflow_without_storing_a_stock_location(): void
+    {
+        $owner = $this->owner();
+        $country = $this->country();
+        $data = ['name' => 'Pre-order dari lokasi', 'country_id' => $country->id, 'type' => 'ready', 'ready_location' => 'PO', 'active' => 1];
+
+        $this->actingAs($owner)->post(route('owner.products.store'), $data)
+            ->assertSessionHasErrors('close_at');
+        $this->post(route('owner.products.store'), $data + ['close_at' => now()->addDay()->format('Y-m-d H:i:s')])
+            ->assertSessionHasNoErrors();
+
+        $product = Product::where('name', $data['name'])->sole();
+        $this->assertSame('po', $product->type);
+        $this->assertNull($product->ready_location);
+        $this->assertTrue($product->preorder->isOpen());
+    }
+
     public function test_variant_requires_exactly_one_price_and_ready_stock_requires_stock(): void
     {
         $owner = $this->owner();

@@ -322,6 +322,10 @@ class ProductController extends Controller
             $request->merge(['tax_status' => 'excluded']);
         }
 
+        if ($request->input('ready_location') === 'PO') {
+            $request->merge(['type' => 'po']);
+        }
+
         $data = $request->validate([
             'country_id' => ['required', 'exists:countries,id'],
             'type' => ['required', 'in:po,ready'],
@@ -338,7 +342,7 @@ class ProductController extends Controller
             'lotus_event_id' => ['nullable', 'exists:lotus_events,id'],
             'fandom' => ['nullable', \Illuminate\Validation\Rule::in(\App\Support\Lotus::FANDOMS)],
             'merch_type' => ['nullable', 'in:fanmerch,official'],
-            'ready_location' => ['nullable', 'in:CN,INA'],
+            'ready_location' => ['nullable', \Illuminate\Validation\Rule::in(array_keys(\App\Support\Lotus::CATALOG_LOCATIONS))],
             'benefit_required' => ['nullable', 'boolean'],
             'payment_amount' => ['nullable', 'integer', 'min:1'],
             'payment_percent' => ['nullable', 'numeric', 'min:1', 'max:100'],
