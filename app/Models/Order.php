@@ -25,7 +25,7 @@ class Order extends Model
         'currency_code',
         'arrived_gbu_at',
         'completed_at',
-        'notes',
+        'notes', 'checkout_group', 'policy_accepted_at', 'fulfillment_choice', 'shopee_checked_out_at', 'resold_at',
     ];
 
     protected function casts(): array
@@ -35,7 +35,7 @@ class Order extends Model
             'arrived_gbu_at' => 'datetime',
             'completed_at' => 'datetime',
             'import_snapshot' => 'array',
-            'imported_at' => 'datetime',
+            'imported_at' => 'datetime', 'shopee_checked_out_at' => 'datetime', 'resold_at' => 'datetime',
         ];
     }
 
@@ -79,6 +79,11 @@ class Order extends Model
     public function invoices()
     {
         return $this->hasMany(Invoice::class);
+    }
+
+    public function groupedInvoices()
+    {
+        return $this->belongsToMany(Invoice::class, 'lotus_invoice_orders');
     }
 
     public function adjustments()

@@ -13,3 +13,18 @@ body{background:#fcf9f5 url('/images/pattern.svg');font-family:'DM Sans',sans-se
 
 .install-mobile{display:none}.install-invite{position:fixed;right:24px;bottom:24px;z-index:80;display:flex;align-items:flex-start;gap:14px;width:min(420px,calc(100vw - 32px));padding:22px;background:#fffaf3 url('/images/pattern.svg');border:1px solid #d9c4e4;border-radius:18px;box-shadow:0 12px 45px #67487926}.install-invite>img{width:70px;height:70px;object-fit:contain;flex-shrink:0}.install-invite-copy strong{display:block;color:#624333;font-size:15px;line-height:1.5}.install-invite-copy p{margin:7px 0 14px;font-size:12px;line-height:1.8;color:#8b7772}.install-invite-copy .actions{gap:14px;margin:0;flex-wrap:wrap}.install-later{background:none;border:0;padding:8px 0;font:inherit;font-size:11px;color:#8f779d;cursor:pointer}.install-dialog{max-width:480px;width:calc(100% - 32px)}.install-dialog h2{font-size:32px}.install-dialog .dialog-body{padding:28px}.install-dialog-logo{display:block;object-fit:contain;margin-bottom:15px}.install-steps{padding-left:22px;line-height:1.9;color:#745c52;font-size:14px}.install-steps li{padding:5px 0}.install-mobile{border:0;background:none;font:inherit;color:#806d65;text-align:left;cursor:pointer}.pwa-action-status{line-height:1.7;min-height:1.7em}.install-dialog::backdrop{background:#50382e66}
 @media(max-width:760px){.install-desktop{display:none!important}.install-mobile{display:block;padding:10px 14px}.install-invite{bottom:calc(88px + env(safe-area-inset-bottom));right:16px;padding:17px;gap:10px}.install-invite>img{width:55px;height:55px}.install-invite-copy strong{font-size:14px}.install-invite-copy p{font-size:11px}.install-dialog h2{font-size:28px}}
+
+.lotus-menu {position:relative; margin-left:auto}
+.lotus-menu summary {list-style:none;cursor:pointer;padding:8px;border-radius:8px;background:#f2e9f6}
+.lotus-menu nav {position:absolute;right:0;top:100%;z-index:60;background:#fffdfb;border:1px solid #e8deeb;border-radius:12px;padding:10px;min-width:210px;box-shadow:0 8px 25px #705b4520}
+.lotus-menu nav a {display:block;padding:9px 12px}
+.lotus-events {display:grid;grid-template-columns:repeat(auto-fit,minmax(min(230px,100%),1fr));gap:18px}
+.lotus-event {overflow:hidden;text-decoration:none;background:#f1eaf6;padding:0}
+.lotus-event img {display:block;width:100%;aspect-ratio:2.4;object-fit:cover}
+.lotus-event div {padding:22px}
+.lotus-event h3 {margin:0 0 6px}
+.lotus-policy {white-space:pre-wrap;line-height:1.8}
+.lotus-timeline {list-style:none;padding:0 0 0 12px}
+.lotus-timeline li {border-left:2px solid #dfcde9;padding:0 0 14px 16px}
+.lotus-timeline li:last-child {padding-bottom:0}
+.lotus-payment-qr {max-width:300px;width:100%;height:auto;background:#fff}

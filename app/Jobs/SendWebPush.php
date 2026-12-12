@@ -11,7 +11,7 @@ class SendWebPush implements ShouldQueue {
  public function handle():void {
   if(!config('webpush.public_key')||!config('webpush.private_key'))return;
   $push=new WebPush(['VAPID'=>['subject'=>config('webpush.subject'),'publicKey'=>config('webpush.public_key'),'privateKey'=>config('webpush.private_key')]]);
-  foreach(PushSubscription::where('user_id',$this->userId)->get() as $s){$push->queueNotification(Subscription::create($s->subscription),json_encode(['title'=>$this->data['title']??'Kabar baru dari ENCOER.ID','body'=>$this->data['message']??$this->data['label']??'Ada pembaruan pesanan atau pembayaran. Buka aplikasi untuk melihat detailnya.','url'=>'/notifications','tag'=>'encoer-'.($this->data['order_id']??'update')]));}
+  foreach(PushSubscription::where('user_id',$this->userId)->get() as $s){$push->queueNotification(Subscription::create($s->subscription),json_encode(['title'=>$this->data['title']??'Kabar baru dari ENCOER.ID','body'=>$this->data['message']??$this->data['label']??'Ada pembaruan pesanan atau pembayaran. Buka aplikasi untuk melihat detailnya.','url'=>isset($this->data['invoice_id']) ? route('customer.invoices.show', $this->data['invoice_id'], false) : '/notifications','tag'=>'encoer-'.(isset($this->data['invoice_id']) ? 'invoice-'.$this->data['invoice_id'].'-'.($this->data['reminder_key']??'update') : ($this->data['order_id']??'update'))]));}
   foreach($push->flush() as $report){if($report->isSubscriptionExpired()){PushSubscription::where('endpoint_hash',hash('sha256',$report->getEndpoint()))->delete();}elseif(!$report->isSuccess()){throw new \RuntimeException('Pengiriman web push gagal; akan dicoba kembali.');}}
  }
 }

@@ -1,1 +1,20 @@
-<?php namespace App\Http\Controllers; use App\Models\Product; use App\Models\Shipment; class HomeController extends Controller{public function __invoke(){$products=Product::with(['country','variants','preorder'])->where('active',true)->latest()->take(6)->get();$tracking=Shipment::with('country')->where('visible_publicly',true)->latest()->take(6)->get();return view('home',compact('products','tracking'));}}
+<?php
+
+namespace App\Http\Controllers;
+
+use App\Models\LotusEvent;
+
+class HomeController extends Controller
+{
+    public function __invoke()
+    {
+        $events = LotusEvent::where('active', true)->whereHas('products', function ($query) {
+            $query->where('active', true)->where('type', 'po')->whereHas('preorder', function ($po) {
+                $po->where('status', 'open')
+                    ->where(fn ($q) => $q->whereNull('open_at')->orWhere('open_at', '<=', now()))
+                    ->where(fn ($q) => $q->whereNull('close_at')->orWhere('close_at', '>', now()));
+            });
+        })->latest()->take(12)->get();
+        return view('home', compact('events'));
+    }
+}

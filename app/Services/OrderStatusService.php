@@ -8,7 +8,7 @@ use Illuminate\Support\Facades\Schema;
 class OrderStatusService
 {
     public const FALLBACK_STATUSES=['ordered','arrived_wh','otw_indo','arrived_indo','arrived_gbu','send_to_customer','completed','unclaimed'];
-    public const FALLBACK_LABELS=['ordered'=>'Ordered','arrived_wh'=>'Arrived WH','otw_indo'=>'OTW Indo','arrived_indo'=>'Arrived Indo','arrived_gbu'=>'Tiba di warehouse ENCOER','send_to_customer'=>'Send to Customer','completed'=>'Selesai','unclaimed'=>'Unclaimed'];
+    public const FALLBACK_LABELS=['ordered'=>'Ordered','arrived_wh'=>'Arrived WH','otw_indo'=>'OTW Indo','arrived_indo'=>'Arrived Indo','arrived_gbu'=>'Tiba di warehouse ENCOER','send_to_customer'=>'Send to Customer','completed'=>'Selesai','unclaimed'=>'Unclaimed','cancelled'=>'Dibatalkan','refund'=>'Refund','up_tax'=>'Up Tax'];
 
     public static function statuses(): array
     {
@@ -40,6 +40,7 @@ class OrderStatusService
     public function update(Order $o,string $status,?int $actor=null,?string $notes=null):void
     {
         if(!in_array($status,self::statuses(),true)) throw new \InvalidArgumentException('Status tidak valid atau sedang dinonaktifkan.');
+        if (in_array($o->status, ['cancelled', 'refund'], true) || $o->resold_at || $o->shopee_checked_out_at) return;
         $from=$o->status;$o->status=$status;
         if($status==='arrived_gbu'&&!$o->arrived_gbu_at)$o->arrived_gbu_at=now();
         if($status==='completed')$o->completed_at=now();

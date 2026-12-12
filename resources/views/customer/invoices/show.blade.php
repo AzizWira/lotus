@@ -21,12 +21,19 @@
 
     <div class="card">
         <h3>Order</h3>
-        <p><strong>{{ $invoice->order?->order_number ?: 'Tagihan tanpa order' }}</strong></p>
-        @foreach($invoice->order?->items ?? [] as $item)
+        @if($invoice->payment_stage)<p><strong>Payment {{ $invoice->payment_stage }}</strong></p>@endif
+        @if($invoice->notes)<p class="lotus-policy">{{ $invoice->notes }}</p>@endif
+        @if($invoice->proof_retry_until?->isPast())
+            <p>Waktu unggah ulang sudah habis. Hubungi admin untuk arahan berikutnya.</p>
+        @elseif($invoice->proof_retry_until)
+            <p>Unggah ulang sebelum {{ $invoice->proof_retry_until->format('d/m/Y H:i') }} WIB.</p>
+        @endif
+        @if($invoice->shopee_url)<p><a class="btn btn-soft" href="{{ $invoice->shopee_url }}" target="_blank" rel="noopener">Checkout Shopee ({{ $invoice->package_size }})</a></p><p class="small muted">Link ini untuk packing lokal, biaya admin Shopee, dan ongkir domestik.</p>@endif
+        @foreach($invoice->relatedOrders()->flatMap->items as $item)
             <div class="summary-row"><span>{{ $item->item_name }}</span><span>{{ $item->qty }} pcs</span></div>
         @endforeach
 
-        @if(in_array($invoice->status, ['unpaid', 'partial', 'overdue'], true))
+        @if(in_array($invoice->status, ['unpaid', 'partial', 'overdue'], true) && !$invoice->proof_retry_until?->isPast())
             <a class="btn btn-primary" style="margin-top:16px" href="{{ route('customer.payments.create', ['invoice_ids' => [$invoice->id]]) }}">Bayar tagihan</a>
         @endif
     </div>

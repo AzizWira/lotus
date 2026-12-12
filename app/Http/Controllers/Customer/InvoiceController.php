@@ -13,10 +13,13 @@ class InvoiceController extends Controller
     {
         $query = Search::term($request->query('q'));
         $invoices = $request->user()->invoices()
-            ->with(['order.items', 'order.batch', 'order.goGroup', 'adjustment'])
+            ->with(['order.items', 'order.batch', 'order.goGroup', 'groupedOrders.items', 'adjustment'])
             ->where('status', '!=', 'cancelled')
             ->when($query !== '', fn ($builder) => $builder->where(function ($sub) use ($query) {
                 Search::code($sub, 'invoice_number', $query)
+                    ->orWhereHas('groupedOrders', fn ($order) => $order
+                        ->where('order_number', 'like', '%' . $query . '%')
+                        ->orWhereHas('items', fn ($item) => $item->where('item_name', 'like', '%' . $query . '%')))
                     ->orWhereHas('order', fn ($order) => $order
                         ->where('order_number', 'like', '%' . $query . '%')
                         ->orWhereHas('items', fn ($item) => $item->where('item_name', 'like', '%' . $query . '%'))
@@ -35,7 +38,7 @@ class InvoiceController extends Controller
         abort_unless($invoice->customer_id === $request->user()->id, 403);
         abort_if($invoice->status === 'cancelled', 404);
         $invoice->recalculatePenalty();
-        $invoice->load(['order.items', 'payments.proofs', 'adjustment']);
+        $invoice->load(['order.items', 'groupedOrders.items', 'payments.proofs', 'adjustment']);
         return view('customer.invoices.show', compact('invoice'));
     }
 }

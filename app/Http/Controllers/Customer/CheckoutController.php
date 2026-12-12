@@ -31,10 +31,29 @@ class CheckoutController extends Controller
             return redirect()->route('cart.index')->withErrors(['cart' => 'Keranjang kosong.']);
         }
 
+        if ($cart->pluck('variant.product.type')->unique()->count() > 1) {
+            return back()->withErrors(['cart' => 'Checkout PO dan Ready Stock harus dipisah. Ubah isi keranjang terlebih dahulu.']);
+        }
+        if ($cart->count() > 50) {
+            return back()->withErrors(['cart' => 'Maksimal 50 variasi dalam satu checkout.']);
+        }
+        $benefits = [];
+        foreach ($cart as $row) {
+            $variant = $row['variant'];
+            if ($variant->product->benefit_required) {
+                $field = 'benefits.'.$variant->id;
+                $request->validate([$field => ['required', 'string', 'max:1000']], [
+                    $field.'.required' => 'Isi Benefit + Batch untuk '.$variant->product->name.'.',
+                ]);
+                $benefits[$variant->id] = trim($request->input($field));
+            }
+        }
+        $group = (string) Str::uuid();
+        $deadline = now()->addHours(2);
         $createdOrderIds = [];
         $createdInvoiceIds = [];
 
-        DB::transaction(function () use ($request, $cart, &$createdOrderIds, &$createdInvoiceIds) {
+        DB::transaction(function () use ($request, $cart, &$createdOrderIds, &$createdInvoiceIds, $group, $deadline, $benefits) {
             foreach ($cart as $row) {
                 $variant = ProductVariant::with(['product.country', 'product.preorder'])
                     ->lockForUpdate()
@@ -71,6 +90,8 @@ class CheckoutController extends Controller
                     'source_type' => $product->type === 'po' ? 'po' : 'ready',
                     'order_number' => $this->generateOrderNumber(),
                     'status' => 'ordered',
+                    'checkout_group' => $group,
+                    'policy_accepted_at' => now(),
                     'rate_snapshot' => $rate,
                     'currency_code' => $product->country->currency_code,
                 ]);
@@ -82,42 +103,22 @@ class CheckoutController extends Controller
                     'item_name' => $product->name,
                     'details' => collect([$variant->source_label, $variant->name, $variant->details])->filter()->join(' · '),
                     'qty' => $qty,
+                    'benefit' => $benefits[$variant->id] ?? null,
                     'unit_price_foreign' => $variant->price_foreign,
                     'unit_price_idr' => $unit,
                     'subtotal_idr' => $unit * $qty,
                 ]);
 
-                $scheme = $product->payment_scheme ?: ['type' => 'full'];
-                $type = $scheme['type'] ?? 'full';
-                $total = $unit * $qty;
-                $amount = $total;
-
-                if (in_array($type, ['dp', 'cicilan'], true)) {
-                    if (!empty($variant->dp_amount_idr)) {
-                        $amount = (int) $variant->dp_amount_idr * $qty;
-                    } elseif (!empty($scheme['amount'])) {
-                        $amount = (int) $scheme['amount'];
-                    } else {
-                        $percent = (float) ($scheme['percent'] ?? 0);
-                        abort_if($percent <= 0 || $percent > 100, 422, 'Konfigurasi DP/Cicilan produk belum valid.');
-                        $amount = (int) round($total * ($percent / 100));
-                    }
-
-                    abort_if($amount <= 0 || $amount > $total, 422, 'Nominal pembayaran awal produk tidak valid.');
-                }
-
-                $deadlineDays = $scheme['deadline_days'] ?? null;
-                $deadline = $deadlineDays !== null ? now()->addDays((int) $deadlineDays) : null;
-
                 $invoice = Invoice::create([
                     'customer_id' => $request->user()->id,
                     'order_id' => $order->id,
                     'invoice_number' => $this->generateInvoiceNumber(),
-                    'type' => $type,
-                    'amount' => $amount,
+                    'type' => 'full',
+                    'payment_stage' => 1,
+                    'amount' => $unit * $qty,
                     'deadline_at' => $deadline,
                     'status' => 'unpaid',
-                    'notes' => $type === 'dp' ? 'Tagihan DP awal' : 'Tagihan awal',
+                    'notes' => 'Payment 1: harga barang',
                 ]);
 
                 $createdOrderIds[] = $order->id;

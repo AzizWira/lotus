@@ -20,7 +20,7 @@ class Invoice extends Model
         'deadline_at',
         'overdue_notified_at',
         'status',
-        'notes',
+        'notes', 'payment_stage', 'proof_retry_until', 'penalty_frozen_at', 'package_size', 'shopee_url',
     ];
 
     protected function casts(): array
@@ -30,7 +30,7 @@ class Invoice extends Model
             'paid_amount' => 'integer',
             'penalty_amount' => 'integer',
             'deadline_at' => 'datetime',
-            'overdue_notified_at' => 'datetime',
+            'overdue_notified_at' => 'datetime', 'payment_stage' => 'integer', 'proof_retry_until' => 'datetime', 'penalty_frozen_at' => 'datetime',
         ];
     }
 
@@ -42,6 +42,17 @@ class Invoice extends Model
     public function order()
     {
         return $this->belongsTo(Order::class);
+    }
+
+    public function groupedOrders()
+    {
+        return $this->belongsToMany(Order::class, 'lotus_invoice_orders');
+    }
+
+    public function relatedOrders()
+    {
+        $orders = $this->groupedOrders;
+        return $this->order ? $orders->push($this->order)->unique('id') : $orders;
     }
 
     public function importRun()
@@ -63,19 +74,26 @@ class Invoice extends Model
 
     public function recalculatePenalty(): int
     {
-        if ($this->type !== 'dp' || !$this->deadline_at || now()->lte($this->deadline_at) || $this->status === 'paid') {
+        if ($this->payment_stage !== 2 || !$this->deadline_at || now()->lte($this->deadline_at)
+            || $this->penalty_frozen_at || !in_array($this->status, ['unpaid', 'partial', 'overdue'], true)) {
             return $this->penalty_amount;
         }
 
         $days = $this->deadline_at->copy()->startOfDay()->diffInDays(now()->startOfDay());
-        $this->penalty_amount = max(0, $days) * 2000;
-        $this->save();
+        $amount = min(15000, max(0, (int) $days) * 1000);
+        if ($amount !== $this->penalty_amount) {
+            // A page read must not overwrite an amount frozen by a concurrent upload.
+            self::whereKey($this->id)->whereNull('penalty_frozen_at')
+                ->whereIn('status', ['unpaid', 'partial', 'overdue'])
+                ->update(['penalty_amount' => $amount]);
+            $this->refresh();
+        }
 
         return $this->penalty_amount;
     }
 
     public function outstanding(): int
     {
-        return max(0, ($this->amount + $this->penalty_amount) - $this->paid_amount);
+        return $this->status === 'cancelled' ? 0 : max(0, ($this->amount + $this->penalty_amount) - $this->paid_amount);
     }
 }

@@ -7,6 +7,9 @@ use App\Http\Controllers\Owner;
 use Illuminate\Support\Facades\Route;
 
 Route::get('/', HomeController::class)->name('home');
+Route::get('/events/{event}', [CatalogController::class, 'event'])->name('lotus.event');
+Route::get('/proof', [\App\Http\Controllers\LotusPublicController::class, 'proof'])->name('lotus.proof');
+Route::get('/kebijakan/{kind}', [\App\Http\Controllers\LotusPublicController::class, 'policy'])->whereIn('kind', ['terms','refund','faq'])->name('lotus.policy');
 Route::get('/shop', [CatalogController::class,'index'])->name('catalog.index');
 Route::get('/shop/{product:slug}', [CatalogController::class,'show'])->name('catalog.show');
 Route::get('/calculator', [CalculatorController::class,'index'])->name('calculator');
@@ -59,6 +62,21 @@ Route::middleware(['auth','verified','role:customer'])->group(function(){
 
 // Owner-only create/mutation routes are registered before dynamic staff routes.
 Route::prefix('owner')->name('owner.')->middleware(['auth','verified','role:owner'])->group(function(){
+    Route::prefix('lotus')->name('lotus.')->controller(Owner\LotusController::class)->group(function () {
+        Route::get('/content', 'content')->name('content');
+        Route::post('/settings', 'settings')->name('settings');
+        Route::post('/event/{event?}', 'event')->name('event');
+        Route::delete('/event/{event}', 'destroyEvent')->name('event.destroy');
+        Route::post('/proof/{proof?}', 'proof')->name('proof');
+        Route::delete('/proof/{proof}', 'destroyProof')->name('proof.destroy');
+        Route::get('/payment-two', 'paymentTwo')->name('payment-two');
+        Route::post('/payment-two', 'issue')->name('issue');
+        Route::post('/order/{order}/complete', 'complete')->name('complete');
+        Route::post('/order/{order}/items/{item}/cancel', 'cancel')->name('cancel');
+        Route::post('/payment/{payment}/reopen-proof', 'reopenProof')->name('reopen-proof');
+        Route::post('/invoice/{invoice}/contact', 'contact')->name('contact');
+        Route::post('/invoice/{invoice}/resale', 'resale')->name('resale');
+    });
     Route::get('/batches/create',[Owner\BatchController::class,'create'])->name('batches.create');
     Route::post('/batches',[Owner\BatchController::class,'store'])->name('batches.store');
     Route::get('/batches/{batch}/edit',[Owner\BatchController::class,'edit'])->name('batches.edit');
@@ -171,5 +189,5 @@ Route::middleware(['auth','verified','role:owner'])->prefix('owner')->group(func
  Route::delete('/testimonials/{testimonial}',[\App\Http\Controllers\CommunityController::class,'destroyReview'])->name('owner.testimonials.destroy');
  Route::post('/testimonials/{testimonial}/restore',[\App\Http\Controllers\CommunityController::class,'restoreReview'])->withTrashed()->name('owner.testimonials.restore');
  Route::post('/permissions/{staff}',[\App\Http\Controllers\CommunityController::class,'permissions'])->name('owner.permissions');
- Route::get('/recap',function(\App\Services\BatchRecapService $service){$path=\Illuminate\Support\Facades\Cache::lock('batch-recap-write',120)->block(20,fn()=>$service->generate());return response()->download($path,'STATUS BARANG ENCOER.xlsx');})->name('owner.recap');
+ Route::get('/recap',function(\App\Services\BatchRecapService $service){$path=\Illuminate\Support\Facades\Cache::lock('batch-recap-write',120)->block(20,fn()=>$service->generate());return response()->download($path,'STATUS BARANG LOTUS.xlsx');})->name('owner.recap');
 });

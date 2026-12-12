@@ -57,6 +57,8 @@ class InvoiceController extends Controller
 
     public function update(Request $request, Invoice $invoice)
     {
+        abort_if($invoice->payment_stage !== null, 422, 'Gunakan alur pesanan atau batalkan dan terbitkan ulang payment 2.');
+
         if ($invoice->payments()->exists() || !in_array($invoice->status, ['unpaid', 'overdue'], true)) {
             throw ValidationException::withMessages(['invoice' => 'Tagihan yang sudah memiliki proses pembayaran tidak dapat diedit.']);
         }
@@ -76,6 +78,15 @@ class InvoiceController extends Controller
 
     public function destroy(Invoice $invoice)
     {
+        abort_if($invoice->payment_stage === 1, 422, 'Batalkan barang terkait agar stok dan tagihan ikut diperbarui.');
+        if ($invoice->payment_stage === 2) {
+            \Illuminate\Support\Facades\DB::transaction(function () use ($invoice) {
+                $invoice = Invoice::whereKey($invoice->id)->lockForUpdate()->firstOrFail();
+                abort_unless(in_array($invoice->status, ['unpaid', 'overdue'], true) && $invoice->paid_amount === 0, 422, 'Tagihan sudah dalam proses pembayaran.');
+                $invoice->update(['status' => 'cancelled']);
+            });
+            return back()->with('success', 'Payment 2 dibatalkan. Riwayat tetap tersimpan.');
+        }
         if ($invoice->payments()->exists() || !in_array($invoice->status, ['unpaid', 'overdue'], true)) {
             throw ValidationException::withMessages(['invoice' => 'Tagihan yang sudah memiliki proses pembayaran tidak dapat dibatalkan.']);
         }
@@ -88,7 +99,7 @@ class InvoiceController extends Controller
         $rules = [
             'customer_id' => [$invoice ? 'nullable' : 'required', Rule::exists('users', 'id')->where(fn ($q) => $q->where('role', 'customer')->where('active', true))],
             'order_id' => ['nullable', 'integer', 'exists:orders,id'],
-            'type' => ['required', 'in:full,dp,cicilan,pelunasan,kenaikan,penyesuaian,kekurangan'],
+            'type' => ['required', 'in:full,pelunasan,kenaikan,penyesuaian,kekurangan'],
             'amount' => ['required', 'integer', 'min:1'],
             'deadline_at' => ['nullable', 'date'],
             'notes' => ['nullable', 'string', 'max:2000'],

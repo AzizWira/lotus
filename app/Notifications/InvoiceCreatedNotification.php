@@ -21,12 +21,17 @@ class InvoiceCreatedNotification extends Notification implements ShouldQueue
 
     public function toMail(object $notifiable): BrandedNotificationMail
     {
+        $kind = $this->invoice->payment_stage === 2 ? 'Payment 2' : 'Tagihan baru';
         $lines = ['Tagihan untuk wishlist-mu sudah siap. Periksa rincian dan batas pembayaran berikut sebelum melakukan transfer.'];
+
+        if ($this->invoice->payment_stage === 2 && $this->invoice->notes) {
+            $lines[] = $this->invoice->notes;
+        }
 
         return (new BrandedNotificationMail(
             subjectLine: 'Tagihan baru — ENCOER.ID',
             recipientName: $notifiable->name,
-            headline: 'Ada tagihan baru',
+            headline: $kind,
             lines: $lines,
             actionText: 'Lihat Tagihan',
             actionUrl: route('customer.invoices.show', $this->invoice),
@@ -38,6 +43,13 @@ class InvoiceCreatedNotification extends Notification implements ShouldQueue
 
     public function toArray(object $notifiable): array
     {
-        return ['title' => 'Tagihan baru', 'invoice_id' => $this->invoice->id, 'amount' => $this->invoice->amount];
+        return [
+            'title' => $this->invoice->payment_stage === 2 ? 'Tagihan Payment 2' : 'Tagihan baru',
+            'message' => $this->invoice->payment_stage === 2
+                ? 'Tagihan tax, pengiriman internasional, atau biaya terkait sudah tersedia. Lihat rinciannya di akunmu.'
+                : 'Tagihan '.$this->invoice->invoice_number.' sudah tersedia.',
+            'invoice_id' => $this->invoice->id,
+            'amount' => $this->invoice->amount,
+        ];
     }
 }

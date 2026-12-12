@@ -29,8 +29,8 @@ class OrderController extends Controller
     public function show(Request $request, Order $order)
     {
         abort_unless($order->customer_id === $request->user()->id, 403);
-        $order->load(['items', 'batch.country', 'preorder.product', 'goGroup', 'invoices.payments']);
-        foreach ($order->invoices as $invoice) $invoice->recalculatePenalty();
+        $order->load(['items', 'batch.country', 'preorder.product', 'goGroup', 'invoices.payments', 'groupedInvoices', 'statusHistories']);
+        foreach ($order->invoices->merge($order->groupedInvoices) as $invoice) $invoice->recalculatePenalty();
         return view('customer.orders.show', compact('order'));
     }
 }

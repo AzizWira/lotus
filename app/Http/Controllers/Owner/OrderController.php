@@ -54,7 +54,7 @@ class OrderController extends Controller
             'batch.warehouse',
             'preorder.product',
             'goGroup',
-            'invoices.payments',
+            'invoices.payments', 'groupedInvoices',
             'adjustments.invoice',
             'statusHistories.changer',
         ]);
@@ -99,6 +99,10 @@ class OrderController extends Controller
 
         if ($result['status'] === 'pending_approval') {
             return back()->with('success', 'Permintaan penghapusan ' . $number . ' sudah dikirim ke customer. Order tetap tersimpan sampai customer menyetujui.');
+        }
+
+        if ($result['status'] === 'removed_from_operations') {
+            return redirect()->route('owner.orders.index')->with('success', 'Pesanan '.$number.' dihapus dari daftar operasional dan rekap.');
         }
 
         return redirect()->route('owner.orders.index')->with('success', 'Order ' . $number . ' berhasil dihapus. Customer terkait sudah diberi notifikasi bila akunnya terhubung.');

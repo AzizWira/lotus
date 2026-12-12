@@ -46,6 +46,7 @@ class ProductController extends Controller
         return view('owner.products.form', [
             'product' => new Product,
             'countries' => Country::where('active', true)->orderBy('name')->get(),
+            'lotusEvents' => \App\Models\LotusEvent::orderBy('name')->get(),
         ]);
     }
 
@@ -73,6 +74,11 @@ class ProductController extends Controller
                     'apply_fansign' => $data['apply_fansign'],
                     'location_note' => $data['location_note'] ?? null,
                     'event_date' => $data['event_date'] ?? null,
+                    'lotus_event_id' => $data['lotus_event_id'] ?? null,
+                    'fandom' => $data['fandom'] ?? null,
+                    'merch_type' => $data['merch_type'] ?? null,
+                    'ready_location' => $data['type'] === 'ready' ? ($data['ready_location'] ?? null) : null,
+                    'benefit_required' => $data['benefit_required'],
                     'image_path' => $storedImage,
                     'active' => $data['active'],
                     'payment_scheme' => $data['payment_scheme'],
@@ -107,6 +113,7 @@ class ProductController extends Controller
         return view('owner.products.form', [
             'product' => $product,
             'countries' => Country::where('active', true)->orderBy('name')->get(),
+            'lotusEvents' => \App\Models\LotusEvent::orderBy('name')->get(),
             'productUsageCount' => $productUsageCount,
             'variantUsage' => $variantUsage,
         ]);
@@ -136,6 +143,11 @@ class ProductController extends Controller
                     'apply_fansign' => $data['apply_fansign'],
                     'location_note' => $data['location_note'] ?? null,
                     'event_date' => $data['event_date'] ?? null,
+                    'lotus_event_id' => $data['lotus_event_id'] ?? null,
+                    'fandom' => $data['fandom'] ?? null,
+                    'merch_type' => $data['merch_type'] ?? null,
+                    'ready_location' => $data['type'] === 'ready' ? ($data['ready_location'] ?? null) : null,
+                    'benefit_required' => $data['benefit_required'],
                     'image_path' => $newImage ?: $product->image_path,
                     'active' => $data['active'],
                     'payment_scheme' => $data['payment_scheme'],
@@ -323,7 +335,11 @@ class ProductController extends Controller
             'event_date' => ['nullable', 'date'],
             'image' => ['nullable', 'image', 'mimes:jpg,jpeg,png,webp', 'max:5120'],
             'active' => ['nullable', 'boolean'],
-            'payment_type' => ['required', 'in:full,dp,cicilan,pelunasan'],
+            'lotus_event_id' => ['nullable', 'exists:lotus_events,id'],
+            'fandom' => ['nullable', \Illuminate\Validation\Rule::in(\App\Support\Lotus::FANDOMS)],
+            'merch_type' => ['nullable', 'in:fanmerch,official'],
+            'ready_location' => ['nullable', 'in:CN,INA'],
+            'benefit_required' => ['nullable', 'boolean'],
             'payment_amount' => ['nullable', 'integer', 'min:1'],
             'payment_percent' => ['nullable', 'numeric', 'min:1', 'max:100'],
             'deadline_days' => ['nullable', 'integer', 'min:0', 'max:365'],
@@ -366,12 +382,8 @@ class ProductController extends Controller
         $data['free_shipping'] = $request->boolean('free_shipping');
         $data['ems_tax'] = ($data['tax_status'] ?? 'excluded') === 'included_estimate';
         $data['apply_fansign'] = $request->boolean('apply_fansign');
-        $data['payment_scheme'] = [
-            'type' => $data['payment_type'],
-            'amount' => $data['payment_amount'] ?? null,
-            'percent' => $data['payment_percent'] ?? null,
-            'deadline_days' => $data['deadline_days'] ?? null,
-        ];
+        $data['benefit_required'] = $request->boolean('benefit_required');
+        $data['payment_scheme'] = ['type' => 'full'];
 
         return $data;
     }

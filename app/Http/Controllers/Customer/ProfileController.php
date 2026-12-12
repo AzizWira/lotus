@@ -18,6 +18,8 @@ class ProfileController extends Controller
     {
         $data = $request->validate([
             'name' => ['required', 'string', 'max:100'],
+            'x_account' => ['nullable', 'string', 'max:100'],
+            'address' => ['nullable', 'string', 'max:1000'],
             'username' => ['nullable', 'string', 'max:100'],
             'whatsapp' => ['nullable', 'string', 'max:30'],
             'line_id' => ['nullable', 'string', 'max:100'],

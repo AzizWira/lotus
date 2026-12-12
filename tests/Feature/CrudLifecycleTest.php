@@ -205,7 +205,7 @@ class CrudLifecycleTest extends TestCase
     public function test_invoice_update_and_cancellation_preserve_paid_records(): void
     {
         $owner=$this->user();$customer=$this->user('customer');$order=$this->order($customer);$this->actingAs($owner);
-        $data=['customer_id'=>$customer->id,'order_id'=>$order->id,'type'=>'cicilan','amount'=>50000];
+        $data=['customer_id'=>$customer->id,'order_id'=>$order->id,'type'=>'full','amount'=>50000];
         $this->post(route('owner.invoices.store'),$data)->assertSessionHasNoErrors();
         $invoice=Invoice::firstOrFail();
         $this->put(route('owner.invoices.update',$invoice),array_replace($data,['amount'=>60000]))->assertSessionHasNoErrors();

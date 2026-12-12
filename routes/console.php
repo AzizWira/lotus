@@ -1,4 +1,4 @@
-<?php use Illuminate\Support\Facades\Schedule; Schedule::command('invoices:refresh-penalties')->dailyAt('00:05'); Schedule::command('orders:mark-unclaimed')->dailyAt('00:15');
+<?php use Illuminate\Support\Facades\Schedule; Schedule::command('invoices:refresh-penalties')->dailyAt('00:05'); Schedule::command('lotus:deadlines')->everyMinute()->withoutOverlapping(5);
 
 \Illuminate\Support\Facades\Artisan::command('encoer:recap',function(\App\Services\BatchRecapService $s){$s->generate();$this->info('Rekap per batch diperbarui.');});
 Schedule::command('encoer:recap')->dailyAt('01:00');

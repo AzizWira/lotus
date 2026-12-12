@@ -22,6 +22,20 @@
                 </div>
                 <span>{{ $item->qty }} pcs</span>
             </div>
+            @if($item->benefit)<p class="small lotus-policy">Benefit + Batch: {{ $item->benefit }}</p>@endif
+            @if($item->cancelled_qty || $item->refunded_qty)<p class="small">Batal: {{ $item->cancelled_qty }} pcs | Refund: {{ $item->refunded_qty }} pcs</p>@endif
+            @if($item->refund_note)<p class="small lotus-policy">{{ $item->refund_note }}</p>@endif
+            @if($item->qty > $item->cancelled_qty + $item->refunded_qty)
+                <details style="margin:10px 0"><summary>Catat pembatalan atau refund</summary>
+                    <form method="post" action="{{ route('owner.lotus.cancel',[$order,$item]) }}">
+                        @csrf
+                        <label>Jumlah <input class="input" type="number" name="qty" min="1" max="{{ $item->qty-$item->cancelled_qty-$item->refunded_qty }}" value="1" required></label>
+                        <label>Tindakan <select class="select" name="action"><option value="cancel">Batal sebelum bayar</option><option value="refund">Catat refund yang ditangani manual</option></select></label>
+                        <label>Catatan untuk customer <textarea class="input" name="note" maxlength="1500" required></textarea></label>
+                        <button class="btn btn-soft btn-sm">Simpan</button>
+                    </form>
+                </details>
+            @endif
         @endforeach
     </div>
 
@@ -30,12 +44,18 @@
         <div class="summary-row"><span>Nama</span><strong>{{ $order->customer->name }}</strong></div>
         <div class="summary-row"><span>Email</span><strong>{{ str_ends_with($order->customer->email, '@placeholder.local') ? 'Belum terhubung akun' : $order->customer->email }}</strong></div>
         <div class="summary-row"><span>WhatsApp</span><strong>{{ $order->customer->customerProfile?->whatsapp ?: '-' }}</strong></div>
+        <div class="summary-row"><span>Alamat terbaru</span><strong>{{ $order->customer->customerProfile?->address ?: '-' }}</strong></div>
+        <div class="summary-row"><span>Akun X</span><strong>{{ $order->customer->customerProfile?->x_account ?: '-' }}</strong></div>
         <div class="summary-row"><span>LINE</span><strong>{{ $order->customer->customerProfile?->line_id ?: '-' }}</strong></div>
     </div>
 
     <div class="card">
         <h3>Tagihan</h3>
-        @forelse($order->invoices as $invoice)
+        @if($order->fulfillment_choice && !$order->shopee_checked_out_at && !in_array($order->status,['cancelled','refund'],true))
+            <p>{{ $order->fulfillment_choice==='hold' ? 'Timbun' : 'Menunggu checkout Shopee' }}</p>
+            <form method="post" action="{{ route('owner.lotus.complete',$order) }}">@csrf<button class="btn btn-primary btn-sm">Catat checkout Shopee dan selesaikan</button></form>
+        @endif
+        @forelse($order->invoices->merge($order->groupedInvoices) as $invoice)
             <div class="summary-row">
                 <div>
                     <strong>{{ $invoice->invoice_number }}</strong>
@@ -120,6 +140,18 @@
         </details>
     </div>
 
+    @if($order->checkout_group || $order->groupedInvoices->isNotEmpty())
+        @if(in_array($order->status, ['completed', 'cancelled', 'refund', 'unclaimed'], true) && !$order->invoices->merge($order->groupedInvoices)->contains(fn ($invoice) => !in_array($invoice->status, ['paid', 'cancelled'], true)))
+            <div class="card danger-zone" style="grid-column:1/-1">
+                <form method="post" action="{{ route('owner.orders.destroy', $order) }}" data-confirm="Hapus pesanan tertutup ini dari daftar operasional dan rekap berikutnya?">
+                    @csrf
+                    @method('delete')
+                    <p>Pesanan akan dikeluarkan dari rekap berikutnya. Tagihan dan riwayat pembayaran tetap tersedia.</p>
+                    <button class="btn btn-danger">Hapus dari daftar operasional</button>
+                </form>
+            </div>
+        @endif
+    @else
     <div class="card danger-zone" style="grid-column:1/-1">
         <div style="width:100%">
             <div class="eyebrow">DATA LIFECYCLE</div>
@@ -159,5 +191,6 @@
             @endif
         </div>
     </div>
+    @endif
 </div>
 @endsection

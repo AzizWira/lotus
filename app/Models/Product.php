@@ -21,7 +21,7 @@ class Product extends Model
         'tax_status',
         'apply_fansign',
         'location_note',
-        'event_date',
+        'event_date', 'lotus_event_id', 'fandom', 'merch_type', 'ready_location', 'benefit_required',
     ];
 
     protected function casts(): array
@@ -44,6 +44,11 @@ class Product extends Model
         return $status === 'included_estimate'
             ? 'Sudah termasuk estimasi tax'
             : 'Belum termasuk tax';
+    }
+
+    public function lotusEvent()
+    {
+        return $this->belongsTo(LotusEvent::class);
     }
 
     public function country()

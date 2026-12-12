@@ -9,9 +9,18 @@ use Illuminate\Validation\Rule;
 
 class CatalogController extends Controller
 {
-    public function index(Request $request)
+    public function event(Request $request, \App\Models\LotusEvent $event)
+    {
+        abort_unless($event->active, 404);
+        return $this->index($request, $event);
+    }
+
+    public function index(Request $request, ?\App\Models\LotusEvent $event = null)
     {
         $data = $request->validate([
+            'fandom' => ['nullable', Rule::in(\App\Support\Lotus::FANDOMS)],
+            'merch_type' => ['nullable', Rule::in(array_keys(\App\Support\Lotus::MERCH))],
+            'ready_location' => ['nullable', 'in:CN,INA'],
             'q' => ['nullable', 'string', 'max:180'],
             'type' => ['nullable', Rule::in(['po', 'ready'])],
         ]);
@@ -20,6 +29,10 @@ class CatalogController extends Controller
 
         $products = Product::with(['country', 'variants', 'preorder'])
             ->where('active', true)
+            ->when($event?->exists, fn ($q) => $q->where('lotus_event_id', $event->id))
+            ->when($data['fandom'] ?? null, fn ($q, $value) => $q->where('fandom', $value))
+            ->when($data['merch_type'] ?? null, fn ($q, $value) => $q->where('merch_type', $value))
+            ->when($data['ready_location'] ?? null, fn ($q, $value) => $q->where('type', 'ready')->where('ready_location', $value))
             ->when(!empty($data['type']), fn ($q) => $q->where('type', $data['type']))
             ->when($query !== '', fn ($builder) => $builder->where(function ($sub) use ($query) {
                 $sub->where('name', 'like', '%' . $query . '%')
@@ -34,7 +47,7 @@ class CatalogController extends Controller
             ->paginate(\App\Support\Listing::perPage($request, 20))
             ->withQueryString();
 
-        return view('catalog.index', compact('products'));
+        return view('catalog.index', compact('products', 'event'));
     }
 
     public function show(Product $product)

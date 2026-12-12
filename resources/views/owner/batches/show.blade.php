@@ -265,7 +265,7 @@
             <div class="field">
                 <label>Jenis tagihan</label>
                 <select class="select" name="invoice_type">
-                    @foreach(['pelunasan' => 'Pelunasan', 'full' => 'Full Payment', 'dp' => 'DP', 'cicilan' => 'Cicilan', 'kenaikan' => 'Kenaikan', 'penyesuaian' => 'Penyesuaian'] as $value => $label)
+                    @foreach(['pelunasan' => 'Pelunasan', 'full' => 'Full Payment', 'kenaikan' => 'Kenaikan', 'penyesuaian' => 'Penyesuaian'] as $value => $label)
                         <option value="{{ $value }}" @selected(old('invoice_type', 'pelunasan') === $value)>{{ $label }}</option>
                     @endforeach
                 </select>

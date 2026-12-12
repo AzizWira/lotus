@@ -14,7 +14,7 @@ class PaymentService
             $payment = Payment::whereKey($payment->id)->lockForUpdate()->firstOrFail();
             abort_unless($payment->status === 'pending', 422, 'Pembayaran sudah diproses.');
 
-            $payment->load('invoices');
+            $payment->load(['invoices.order', 'invoices.groupedOrders']);
 
             foreach ($payment->invoices as $invoice) {
                 $allocation = (int) $invoice->pivot->allocated_amount;
@@ -22,6 +22,13 @@ class PaymentService
                 $invoice->paid_amount = min($totalDue, $invoice->paid_amount + $allocation);
                 $invoice->status = ($totalDue - $invoice->paid_amount) <= 0 ? 'paid' : 'partial';
                 $invoice->save();
+                if ($invoice->payment_stage === 2 && $invoice->status === 'paid') {
+                    foreach ($invoice->relatedOrders() as $order) {
+                        if (!in_array($order->status, ['cancelled', 'refund'], true)) {
+                            $order->update(['fulfillment_choice' => $payment->fulfillment_choice]);
+                        }
+                    }
+                }
             }
 
             $payment->update([
@@ -46,7 +53,7 @@ class PaymentService
             $payment = Payment::whereKey($payment->id)->lockForUpdate()->firstOrFail();
             abort_unless($payment->status === 'pending', 422, 'Pembayaran sudah diproses.');
 
-            $payment->load('invoices');
+            $payment->load(['invoices.order', 'invoices.groupedOrders']);
             $payment->update([
                 'status' => 'rejected',
                 'verified_at' => now(),
@@ -56,7 +63,10 @@ class PaymentService
 
             foreach ($payment->invoices as $invoice) {
                 if ($invoice->status === 'pending') {
-                    $invoice->update(['status' => $invoice->paid_amount > 0 ? 'partial' : 'unpaid']);
+                    $invoice->update([
+                        'status' => $invoice->paid_amount > 0 ? 'partial' : 'unpaid',
+                        'proof_retry_until' => $invoice->payment_stage ? now()->addDay() : null,
+                    ]);
                 }
             }
         });

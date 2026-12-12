@@ -66,6 +66,9 @@ class OrderCleanupService
 
     public function processDeletion(Order $order, User $owner, ?string $reason=null, string $source='owner', ?ImportRun $run=null): array
     {
+        if ($order->checkout_group || $order->groupedInvoices()->exists()) {
+            return $this->removeClosedLotusOrder($order, $owner, $reason, $source);
+        }
         $policy=$this->policy($order);
         $reason=trim((string)$reason) ?: 'Penghapusan order oleh Owner.';
         $snapshot=$this->auditSnapshot($order,$policy);
@@ -120,6 +123,28 @@ class OrderCleanupService
         return ['status'=>'deleted','request'=>$request,'policy'=>$policy];
     }
 
+    private function removeClosedLotusOrder(Order $order, User $owner, ?string $reason, string $source): array
+    {
+        return DB::transaction(function () use ($order, $owner, $reason, $source) {
+            $order = Order::whereKey($order->id)->lockForUpdate()->firstOrFail();
+            $order->load(['invoices.payments', 'groupedInvoices.payments']);
+            if (!in_array($order->status, ['completed', 'cancelled', 'refund', 'unclaimed'], true)
+                || $order->invoices->merge($order->groupedInvoices)->contains(fn ($invoice) => !in_array($invoice->status, ['paid', 'cancelled'], true))) {
+                throw ValidationException::withMessages(['order' => 'Tutup pesanan dan tagihan aktif dahulu sebelum menghapusnya dari data operasional.']);
+            }
+            $policy = $this->policy($order);
+            $request = OrderDeletionRequest::create([
+                'order_id' => $order->id, 'owner_id' => $owner->id, 'customer_id' => $order->customer_id,
+                'source' => $source, 'status' => 'executed', 'requires_customer_approval' => false,
+                'reason' => trim((string) $reason) ?: 'Pesanan ditutup dan dihapus dari data operasional.',
+                'snapshot' => $this->auditSnapshot($order, $policy),
+                'requested_at' => now(), 'responded_at' => now(), 'completed_at' => now(),
+            ]);
+            $order->delete();
+            return ['status' => 'removed_from_operations', 'request' => $request, 'policy' => $policy];
+        }, 3);
+    }
+
     public function approve(OrderDeletionRequest $request, User $customer): void
     {
         if ($request->customer_id !== $customer->id || $request->status!=='pending') {
@@ -157,6 +182,9 @@ class OrderCleanupService
 
     public function delete(Order $order): void
     {
+        if ($order->checkout_group || $order->groupedInvoices()->exists()) {
+            throw ValidationException::withMessages(['order' => 'Pesanan Lotus memiliki histori. Kelola pembatalan dari detail order.']);
+        }
         $policy=$this->policy($order);
         if ($policy['action']==='approval_required') {
             throw ValidationException::withMessages(['order'=>'Order memerlukan persetujuan customer sebelum dihapus.']);

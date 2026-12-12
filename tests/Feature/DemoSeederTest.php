@@ -2,7 +2,7 @@
 
 namespace Tests\Feature;
 
-use App\Models\{Batch, OrderAdjustment, Shipment, User};
+use App\Models\{Batch, Invoice, LotusEvent, OrderAdjustment, Payment, Shipment, User};
 use Database\Seeders\DatabaseSeeder;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Tests\TestCase;
@@ -47,6 +47,27 @@ class DemoSeederTest extends TestCase
                 'Setiap Batch demo harus memiliki tracking publik yang tersinkron.'
             );
         }
+
+        $event = LotusEvent::firstOrFail();
+        $invoice = Invoice::where('invoice_number', 'INV-LOTUS-P2-TAGIH')->firstOrFail();
+        $payment = Payment::where('payment_number', 'PAY-LOTUS-DEMO-PERIKSA')->firstOrFail();
+        $customer = User::where('email', 'demo.naya@example.com')->firstOrFail();
+        $owner = User::where('role', 'owner')->firstOrFail();
+        $this->assertCount(2, $invoice->groupedOrders);
+        $this->assertEquals(2370, $payment->method_fee);
+        $this->get('/')->assertOk()->assertSee($event->name);
+        $this->get(route('lotus.event', $event))->assertOk()->assertSee($event->name);
+        $this->get(route('lotus.proof'))->assertOk()->assertSee('Proof CO');
+        $this->get(route('lotus.policy', 'terms'))->assertOk()->assertSee('Payment 2');
+        $this->actingAs($customer)->withSession(['acting_as' => 'customer'])
+            ->get(route('customer.invoices.show', $invoice))->assertOk()->assertSee('Checkout Shopee');
+        $this->get(route('owner.lotus.content'))->assertForbidden();
+        $this->actingAs($owner)->withSession(['acting_as' => 'owner'])
+            ->get(route('owner.lotus.content'))->assertOk();
+        $this->get(route('owner.lotus.payment-two'))->assertOk();
+        $this->get(route('owner.payments.show', $payment))->assertOk();
+        $this->get(route('owner.orders.show', $invoice->groupedOrders->first()))->assertOk();
+        $this->get(route('owner.recap'))->assertOk()->assertDownload('STATUS BARANG LOTUS.xlsx');
 
         $this->assertTrue(User::where('role', 'owner')->where('active', true)->exists());
     }

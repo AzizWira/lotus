@@ -115,28 +115,12 @@
             <label>Close PO</label>
             <input class="input" type="datetime-local" name="close_at" data-close-po value="{{ old('close_at', $product->preorder?->close_at?->format('Y-m-d\TH:i')) }}">
         </div>
-        <div class="field">
-            <label>Pembayaran awal</label>
-            <select class="select" name="payment_type" required>
-                <option value="full" @selected(($scheme['type'] ?? 'full') === 'full')>Full Payment</option>
-                <option value="dp" @selected(($scheme['type'] ?? '') === 'dp')>DP</option>
-                <option value="cicilan" @selected(($scheme['type'] ?? '') === 'cicilan')>Cicilan awal</option>
-                <option value="pelunasan" @selected(($scheme['type'] ?? '') === 'pelunasan')>Pelunasan</option>
-            </select>
-        </div>
-        <div class="field">
-            <label>Nominal DP default (opsional)</label>
-            <input class="input" type="number" name="payment_amount" min="0" value="{{ old('payment_amount', $scheme['amount'] ?? '') }}">
-            <div class="help">Bisa dioverride per variasi.</div>
-        </div>
-        <div class="field">
-            <label>DP persen jika nominal kosong</label>
-            <input class="input" type="number" step="0.01" min="1" max="100" name="payment_percent" value="{{ old('payment_percent', $scheme['percent'] ?? '') }}">
-        </div>
-        <div class="field">
-            <label>Deadline pembayaran (hari)</label>
-            <input class="input" type="number" min="0" name="deadline_days" value="{{ old('deadline_days', $scheme['deadline_days'] ?? '') }}">
-        </div>
+        <div class="field"><label>Event PO</label><select class="select" name="lotus_event_id"><option value="">Tanpa event</option>@foreach($lotusEvents as $event)<option value="{{ $event->id }}" @selected(old('lotus_event_id',$product->lotus_event_id)==$event->id)>{{ $event->name }}</option>@endforeach</select></div>
+<div class="field"><label>Fandom</label><select class="select" name="fandom"><option value="">Pilih fandom</option>@foreach(\App\Support\Lotus::FANDOMS as $value)<option @selected(old('fandom',$product->fandom)===$value)>{{ $value }}</option>@endforeach</select></div>
+<div class="field"><label>Merchandise</label><select class="select" name="merch_type"><option value="">Pilih jenis</option>@foreach(\App\Support\Lotus::MERCH as $value=>$label)<option value="{{ $value }}" @selected(old('merch_type',$product->merch_type)===$value)>{{ $label }}</option>@endforeach</select></div>
+<div class="field"><label>Lokasi stok ready</label><select class="select" name="ready_location"><option value="">Pilih lokasi</option>@foreach(['CN','INA'] as $value)<option value="{{ $value }}" @selected(old('ready_location',$product->ready_location)===$value)>Ready {{ $value }}</option>@endforeach</select></div>
+<label class="invoice-check"><input type="checkbox" name="benefit_required" value="1" @checked(old('benefit_required',$product->benefit_required))> Benefit + Batch wajib saat checkout</label>
+<p class="small muted">Payment 1 sebesar harga barang penuh dengan batas upload bukti dua jam sejak checkout.</p>
         <div class="field full">
             <label><input type="checkbox" name="active" value="1" @checked(old('active', $product->exists ? $product->active : true))> Produk aktif</label>
         </div>
@@ -169,7 +153,6 @@
                             <div class="variant-summary-meta">
                                 @if($v->estimated_weight_grams !== null)<span class="badge gray">Est {{ number_format($v->estimated_weight_grams,0,',','.') }}gr</span>@endif
                                 <span class="badge">{{ $v->price_idr !== null ? 'Rp'.number_format($v->price_idr,0,',','.') : $product->country?->moneySymbol().number_format((float)$v->price_foreign,0,',','.') }}</span>
-                                @if($v->dp_amount_idr)<span class="badge pink">DP Rp{{ number_format($v->dp_amount_idr,0,',','.') }}</span>@endif
                                 <span class="badge {{ $v->active ? 'ok' : 'gray' }}">{{ $v->active ? 'Aktif' : 'Nonaktif' }}</span>
                             </div>
                         </summary>
@@ -181,7 +164,6 @@
                                 <div class="field"><label>Nama variasi</label><input class="input" name="name" value="{{ $v->name }}" required></div>
                                 <div class="field full"><label>Detail versi</label><input class="input" name="details" value="{{ $v->details }}" placeholder="Contoh: Studio Ver / Street Ver / Bridge Ver"></div>
                                 <div class="field"><label>Estimasi berat (gram)</label><input class="input" type="number" min="0" name="estimated_weight_grams" value="{{ $v->estimated_weight_grams }}"></div>
-                                <div class="field"><label>DP variasi (Rupiah)</label><input class="input" type="number" min="1" name="dp_amount_idr" value="{{ $v->dp_amount_idr }}"></div>
                                 <div class="field"><label data-foreign-price-label>Harga mata uang asal ({{ $product->country?->moneySymbol() }})</label><input class="input" type="number" step="0.01" min="0" name="price_foreign" value="{{ $v->price_foreign }}"></div>
                                 <div class="field"><label>Pricelist Rupiah</label><input class="input" type="number" min="1" name="price_idr" value="{{ $v->price_idr }}"></div>
                                 <div class="field"><label>SKU (opsional)</label><input class="input" name="sku" value="{{ $v->sku }}"></div>
@@ -223,7 +205,6 @@
             <div class="field"><label>Nama variasi</label><input class="input" name="name" required placeholder="Contoh: Photobook Ver"></div>
             <div class="field full"><label>Detail versi</label><input class="input" name="details" placeholder="Contoh: Studio Ver / Street Ver / Bridge Ver"></div>
             <div class="field"><label>Estimasi berat (gram)</label><input class="input" type="number" min="0" name="estimated_weight_grams" placeholder="300"></div>
-            <div class="field"><label>DP variasi (Rupiah)</label><input class="input" type="number" min="1" name="dp_amount_idr" placeholder="150000"></div>
             <div class="field"><label data-foreign-price-label>Harga mata uang asal ({{ $product->country?->moneySymbol() ?: $countries->first()?->moneySymbol() }})</label><input class="input" type="number" step="0.01" min="0" name="price_foreign"></div>
             <div class="field"><label>Pricelist Rupiah</label><input class="input" type="number" min="1" name="price_idr" placeholder="241000"></div>
             <div class="field"><label>SKU (opsional)</label><input class="input" name="sku"></div>

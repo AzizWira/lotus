@@ -11,7 +11,7 @@ class ProductDetailMetadataTest extends TestCase
 {
     use RefreshDatabase;
 
-    public function test_product_detail_shows_source_weight_rate_fee_and_variant_dp(): void
+    public function test_product_detail_shows_source_weight_rate_fee_and_full_price(): void
     {
         $country = Country::create([
             'code' => 'KR',
@@ -56,11 +56,11 @@ class ProductDetailMetadataTest extends TestCase
             ->assertSee('300gr')
             ->assertSee('Rate aktif:')
             ->assertSee('12.500')
-            ->assertSee('DP Rp250.000')
+            ->assertSee('Rp330.000')->assertDontSee('DP Rp250.000')
             ->assertSee('₩', false);
     }
 
-    public function test_checkout_uses_variant_dp_override_and_zero_shipping_option_is_allowed(): void
+    public function test_checkout_ignores_legacy_dp_and_zero_shipping_option_is_allowed(): void
     {
         Notification::fake();
         $owner = User::factory()->create(['role' => 'owner', 'email_verified_at' => now()]);
@@ -101,6 +101,6 @@ class ProductDetailMetadataTest extends TestCase
             ->post(route('checkout.store'), ['agree' => '1'])
             ->assertRedirect(route('customer.orders.index'));
 
-        $this->assertDatabaseHas('invoices', ['customer_id' => $customer->id, 'type' => 'dp', 'amount' => 250000]);
+        $this->assertDatabaseHas('invoices', ['customer_id' => $customer->id, 'type' => 'full', 'payment_stage' => 1, 'amount' => 330000]);
     }
 }

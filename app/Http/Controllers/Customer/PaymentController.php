@@ -6,6 +6,7 @@ use App\Http\Controllers\Controller;
 use App\Models\{BankAccount, Invoice, Payment, PaymentProof, User};
 use App\Notifications\{PaymentSubmittedCustomerNotification, PaymentSubmittedNotification};
 use App\Services\ImageStorageService;
+use App\Support\Lotus;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Str;
@@ -43,7 +44,19 @@ class PaymentController extends Controller
         $total = $invoices->sum(fn ($invoice) => $invoice->outstanding());
         $banks = BankAccount::where('active', true)->orderBy('bank_name')->get();
 
-        return view('customer.payments.create', compact('invoices', 'total', 'banks'));
+        $groups = $invoices->where('payment_stage', 1)->map(fn (Invoice $invoice) => $invoice->order?->checkout_group)->filter()->unique();
+        if ($groups->isNotEmpty()) {
+            $siblings = $request->user()->invoices()->where('payment_stage', 1)
+                ->whereHas('order', fn ($q) => $q->whereIn('checkout_group', $groups))
+                ->whereIn('status', ['unpaid', 'partial', 'overdue'])->get();
+            $invoices = $invoices->merge($siblings);
+            $total = $invoices->sum(fn (Invoice $invoice) => $invoice->outstanding());
+        }
+        $qris = Lotus::setting('qris_image');
+        $paymentTwo = $invoices->contains(fn (Invoice $invoice) => $invoice->payment_stage === 2);
+        $imageOnly = $invoices->contains(fn (Invoice $invoice) => $invoice->payment_stage !== null);
+
+        return view('customer.payments.create', compact('invoices', 'total', 'banks', 'qris', 'paymentTwo', 'imageOnly'));
     }
 
     public function store(Request $request, ImageStorageService $images)
@@ -51,7 +64,10 @@ class PaymentController extends Controller
         $data = $request->validate([
             'invoice_ids' => ['required', 'array', 'min:1', 'max:50'],
             'invoice_ids.*' => ['required', 'integer', 'distinct'],
-            'bank_account_id' => ['required', 'integer', \Illuminate\Validation\Rule::exists('bank_accounts','id')->where(fn($q)=>$q->where('active',true))],
+            'method' => ['nullable', 'in:bank,qris'],
+            'qris_split' => ['nullable', 'boolean'],
+            'fulfillment_choice' => ['nullable', 'in:ship,hold'],
+            'bank_account_id' => [$request->input('method') === 'qris' ? 'nullable' : 'required', 'integer', \Illuminate\Validation\Rule::exists('bank_accounts','id')->where(fn($q)=>$q->where('active',true))],
             'proof' => ['required', 'file', 'mimes:jpg,jpeg,png,webp,pdf', 'max:5120'],
         ]);
 
@@ -64,6 +80,7 @@ class PaymentController extends Controller
                 $invoices = $request->user()->invoices()
                     ->whereIn('id', $invoiceIds)
                     ->whereIn('status', ['unpaid', 'partial', 'overdue'])
+                    ->orderBy('id')
                     ->lockForUpdate()
                     ->get();
 
@@ -73,8 +90,32 @@ class PaymentController extends Controller
                     ]);
                 }
 
+                $method = $data['method'] ?? 'bank';
+                if ($method === 'qris' && !Lotus::setting('qris_image')) {
+                    throw ValidationException::withMessages(['method' => 'QRIS belum tersedia.']);
+                }
+                $choice = $data['fulfillment_choice'] ?? null;
                 foreach ($invoices as $invoice) {
+                    $limit = $invoice->proof_retry_until ?? ($invoice->payment_stage === 1 ? $invoice->deadline_at : null);
+                    if ($limit && now()->gte($limit)) {
+                        throw ValidationException::withMessages(['proof' => 'Batas unggah bukti sudah lewat. Hubungi admin.']);
+                    }
+                    if ($invoice->payment_stage === 2 && !$choice) {
+                        throw ValidationException::withMessages(['fulfillment_choice' => 'Pilih checkout Shopee atau timbun.']);
+                    }
+                    if (($method === 'qris' || $invoice->payment_stage !== null) && !str_starts_with((string) $file->getMimeType(), 'image/')) {
+                        throw ValidationException::withMessages(['proof' => 'Unggah satu foto. Gabungkan beberapa bukti menjadi satu gambar.']);
+                    }
                     $invoice->recalculatePenalty();
+                }
+                $groups = $invoices->where('payment_stage', 1)->map(fn (Invoice $invoice) => $invoice->order?->checkout_group)->filter()->unique();
+                foreach ($groups as $group) {
+                    $required = Invoice::where('payment_stage', 1)
+                        ->whereHas('order', fn ($q) => $q->where('checkout_group', $group))
+                        ->whereIn('status', ['unpaid', 'partial', 'overdue'])->pluck('id');
+                    if ($required->diff($invoiceIds)->isNotEmpty()) {
+                        throw ValidationException::withMessages(['invoice_ids' => 'Pilih semua tagihan pembayaran awal dari checkout yang sama.']);
+                    }
                 }
 
                 $expected = (int) $invoices->sum(fn ($invoice) => $invoice->outstanding());
@@ -82,11 +123,15 @@ class PaymentController extends Controller
                     throw ValidationException::withMessages(['invoice_ids' => 'Tagihan yang dipilih sudah tidak memiliki sisa pembayaran.']);
                 }
 
+                $fee = $method === 'qris' ? Lotus::qrisFee($expected, (bool) ($data['qris_split'] ?? false)) : 0;
                 $payment = Payment::create([
                     'customer_id' => $request->user()->id,
-                    'bank_account_id' => $data['bank_account_id'],
+                    'bank_account_id' => $method === 'bank' ? $data['bank_account_id'] : null,
+                    'lotus_method' => $method,
+                    'method_fee' => $fee,
+                    'fulfillment_choice' => $choice,
                     'payment_number' => $this->generatePaymentNumber(),
-                    'amount' => $expected,
+                    'amount' => $expected + $fee,
                     'status' => 'pending',
                     'submitted_at' => now(),
                 ]);
@@ -94,7 +139,8 @@ class PaymentController extends Controller
                 foreach ($invoices as $invoice) {
                     $allocation = $invoice->outstanding();
                     $payment->invoices()->attach($invoice->id, ['allocated_amount' => $allocation]);
-                    $invoice->update(['status' => 'pending']);
+                    $invoice->update(['status' => 'pending', 'proof_retry_until' => null,
+                        'penalty_frozen_at' => $invoice->payment_stage === 2 ? ($invoice->penalty_frozen_at ?? now()) : null]);
                 }
 
                 if (str_starts_with((string) $file->getMimeType(), 'image/')) {

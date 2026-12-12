@@ -126,7 +126,7 @@ class DatabaseSeeder extends Seeder
         );
 
         if (filter_var(env('SEED_DEMO_DATA', true), FILTER_VALIDATE_BOOL)) {
-            $this->call(DemoDataSeeder::class);
+            $this->call([DemoDataSeeder::class, LotusDemoSeeder::class]);
         }
         $this->call(EncoerCommunitySeeder::class);
     }

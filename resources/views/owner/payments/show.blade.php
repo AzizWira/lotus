@@ -2,6 +2,9 @@
 @section('title', 'Periksa Pembayaran')
 
 @section('dashboard')
+@if($payment->lotus_method === 'qris')
+<div class="card"><strong>QRIS</strong><p>Biaya admin Rp{{ number_format($payment->method_fee,0,',','.') }}. Cocokkan total dan jumlah setiap transaksi dengan bukti sebelum menyetujui.</p></div>
+@endif
 <div class="page-head">
     <div>
         <div class="eyebrow">{{ strtoupper($payment->status) }}</div>
@@ -82,4 +85,13 @@
         </div>
     </form>
 </dialog>
+@if($payment->status === 'rejected' && $payment->invoices->contains(fn ($invoice) => $invoice->proof_retry_until?->isPast()))
+    <div class="card">
+        <p>Waktu unggah ulang sudah habis. Hubungi customer secara pribadi. Kalau masih perlu mengirim bukti, buka kembali waktu unggah.</p>
+        <form method="post" action="{{ route('owner.lotus.reopen-proof', $payment) }}">
+            @csrf
+            <button class="btn btn-soft">Buka unggah ulang 24 jam</button>
+        </form>
+    </div>
+@endif
 @endsection

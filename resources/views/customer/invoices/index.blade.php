@@ -57,7 +57,7 @@
                             <label class="invoice-check">
                                 <input type="checkbox" name="invoice_ids[]" value="{{ $invoice->id }}" @disabled(!in_array($invoice->status, $payableStatuses, true))>
                                 <span>
-                                    <strong>{{ $invoice->type === 'kekurangan' ? ($invoice->adjustment?->reasonLabel() ?? 'Tagihan Tambahan') : strtoupper($invoice->type) }}</strong>
+                                    <strong>{{ $invoice->payment_stage ? 'Payment '.$invoice->payment_stage : ($invoice->type === 'kekurangan' ? ($invoice->adjustment?->reasonLabel() ?? 'Tagihan Tambahan') : strtoupper($invoice->type)) }}</strong>
                                     <span class="small muted" style="display:block">{{ $invoice->invoice_number }}@if($invoice->deadline_at) · batas {{ $invoice->deadline_at->translatedFormat('d F Y') }}@endif</span>
                                 </span>
                             </label>

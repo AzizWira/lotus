@@ -48,7 +48,6 @@
             <div class="product-info-list">
                 <span>{{ ($product->tax_status ?? 'excluded') === 'included_estimate' ? '✅ Sudah termasuk estimasi tax' : '⚠️ Belum termasuk tax' }}</span>
                 @if($product->free_shipping)<span>✅ Free Shipping</span>@endif
-                @if(in_array($product->payment_scheme['type'] ?? null, ['dp','cicilan'], true))<span>✅ Cicilan DP</span>@endif
                 @if($product->apply_fansign)<span>✅ Apply Fansign</span>@endif
                 @if($product->location_note)<span>📍 {{ $product->location_note }}</span>@endif
                 @if($product->event_date)<span>📅 {{ $product->event_date->translatedFormat('d F Y') }}</span>@endif
@@ -87,7 +86,7 @@
                             <div class="variant-public-values">
                                 <span>{{ $variant->estimated_weight_grams !== null ? number_format($variant->estimated_weight_grams,0,',','.').'gr' : '-' }}</span>
                                 <strong>Rp{{ number_format($displayPrice,0,',','.') }}</strong>
-                                <span>{{ $variant->dp_amount_idr ? 'DP Rp'.number_format($variant->dp_amount_idr,0,',','.') : (($product->payment_scheme['type'] ?? 'full') === 'full' ? 'Full Payment' : 'DP sesuai ketentuan') }}</span>
+                                <span>Payment 1 penuh</span>
                             </div>
                         </div>
                     @endforeach

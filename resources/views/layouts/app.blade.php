@@ -52,6 +52,15 @@
 
 
 
+        <details class="lotus-menu">
+            <summary aria-label="Menu Lotus"><x-encoer-icon name="menu"/></summary>
+            <nav aria-label="Kebijakan Lotus">
+                <a href="{{ route('lotus.proof') }}">Galeri Proof</a>
+                <a href="{{ route('lotus.policy', 'terms') }}">Syarat dan Ketentuan</a>
+                <a href="{{ route('lotus.policy', 'refund') }}">Kebijakan Refund</a>
+                <a href="{{ route('lotus.policy', 'faq') }}">FAQ</a>
+            </nav>
+        </details>
         <nav class="navlinks" data-nav>
 
             <a class="{{ request()->routeIs('home') ? 'active' : '' }}" href="{{ route('home') }}">Home</a>

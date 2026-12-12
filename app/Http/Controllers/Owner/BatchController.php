@@ -184,7 +184,7 @@ class BatchController extends Controller
             'details' => ['nullable', 'string', 'max:180'],
             'description_type' => ['required', 'string', 'max:100'],
             'qty' => ['required', 'integer', 'min:1', 'max:999'],
-            'invoice_type' => ['nullable', 'required_with:invoice_amount', 'in:full,dp,cicilan,pelunasan,kenaikan,penyesuaian'],
+            'invoice_type' => ['nullable', 'required_with:invoice_amount', 'in:full,pelunasan,kenaikan,penyesuaian'],
             'invoice_amount' => ['nullable', 'integer', 'min:1'],
             'deadline_at' => ['nullable', 'date'],
         ]);
