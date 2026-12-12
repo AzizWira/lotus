@@ -91,7 +91,12 @@ class EncoerFeaturesTest extends TestCase
         $this->postJson('/push-subscriptions',['endpoint'=>'https://127.0.0.1/private','keys'=>['p256dh'=>'test','auth'=>'test']])->assertUnprocessable();
         $data=['endpoint'=>'https://fcm.googleapis.com/fcm/send/test-endpoint','keys'=>['p256dh'=>'test','auth'=>'test']];
         $this->postJson('/push-subscriptions',$data)->assertOk();$this->assertSame(1,PushSubscription::count());
+        $endpoint = ['endpoint' => $data['endpoint']];
+        $this->postJson(route('push.status'), $endpoint)->assertOk()->assertExactJson(['active' => true]);
+        $this->actingAs($b)->postJson(route('push.status'), $endpoint)->assertOk()->assertExactJson(['active' => false]);
+        $this->actingAs($a);
         $this->deleteJson('/push-subscriptions',['endpoint'=>$data['endpoint']])->assertOk();$this->assertSame(0,PushSubscription::count());
+        $this->postJson(route('push.status'), $endpoint)->assertOk()->assertExactJson(['active' => false]);
         $this->post('/notifications/read')->assertRedirect();$this->assertSame(0,$a->unreadNotifications()->count());
     }
 

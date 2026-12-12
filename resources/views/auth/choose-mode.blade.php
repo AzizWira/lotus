@@ -12,7 +12,7 @@
             <form method="post" action="{{ route('auth.mode.store') }}" class="mode-option mode-customer">
                 @csrf
                 <input type="hidden" name="mode" value="customer">
-                <div class="mode-icon">♡</div>
+                <div class="mode-icon"><x-encoer-icon name="heart"/></div>
                 <h3>Customer</h3>
                 <p class="small muted">Belanja, keranjang, checkout, tagihan, pembayaran, dan order pribadi.</p>
                 <button class="btn btn-primary" type="submit">Masuk sebagai Customer</button>

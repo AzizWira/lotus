@@ -29,128 +29,77 @@
 </head>
 
 <body>
+@if(request()->routeIs('home', 'customer.dashboard', 'owner.dashboard'))
+    <div class="lotus-curtain" aria-hidden="true"><span></span><span></span></div>
+@endif
 
 @if(config('app.demo'))<div class="flash-demo" style="border-radius:0;text-align:center">MODE DEMO · Produk, kurs, rekening, dan pesanan di sini adalah contoh.</div>@endif
 
 <div class="announcement">Dari wishlist, jadi milikmu. <span>Personal shopper untuk hal-hal yang kamu suka.</span></div>
 
 <header class="topbar">
-
     <div class="container nav">
-
-        <a class="brand" href="{{ route('home') }}" aria-label="ENCOER - ENCOER.ID">
-
-            <img class="brand-logo" src="{{ asset('images/encoer-logo.png') }}" alt="ENCOER.ID"><div class="brand-copy">
-
-                <span class="brand-short">ENCOER.ID</span>
-
-                <span class="brand-sub">a little closer to your wishlist</span>
-
-            </div>
-
+        <a class="brand" href="{{ route('home') }}" aria-label="ENCOER.ID, beranda">
+            <img class="brand-logo" src="{{ asset('images/encoer-logo.png') }}" alt="">
+            <span class="brand-short">ENCOER.ID</span>
         </a>
 
-
-
-        <details class="lotus-menu">
-            <summary aria-label="Menu Lotus"><x-encoer-icon name="menu"/></summary>
-            <nav aria-label="Kebijakan Lotus">
-                <a href="{{ route('lotus.proof') }}">Galeri Proof</a>
-                <a href="{{ route('lotus.policy', 'terms') }}">Syarat dan Ketentuan</a>
-                <a href="{{ route('lotus.policy', 'refund') }}">Kebijakan Refund</a>
-                <a href="{{ route('lotus.policy', 'faq') }}">FAQ</a>
-            </nav>
-        </details>
         <nav id="main-navigation" class="navlinks" data-nav aria-label="Navigasi utama">
             <span class="mobile-menu-heading">Menu utama</span>
-
-            <a class="{{ request()->routeIs('home') ? 'active' : '' }}" href="{{ route('home') }}">Home</a>
-
-            <a class="{{ request()->routeIs('catalog.*') ? 'active' : '' }}" href="{{ route('catalog.index') }}">Shop</a>
-
+            <a class="{{ request()->routeIs('home') ? 'active' : '' }}" href="{{ route('home') }}">Beranda</a>
+            <a class="{{ request()->routeIs('catalog.*') ? 'active' : '' }}" href="{{ route('catalog.index') }}">Katalog</a>
             <a class="{{ request()->routeIs('calculator') ? 'active' : '' }}" href="{{ route('calculator') }}">Kalkulator</a>
-
-            <a class="{{ request()->routeIs('tracking') ? 'active' : '' }}" href="{{ route('tracking') }}">Tracking</a>
-
-            <a href="{{ route('team') }}">Tim admin</a><a href="{{ route('testimonials') }}">Testimoni</a>
-<button class="install-mobile" type="button" data-install>Pasang aplikasi</button>
-
+            <a class="{{ request()->routeIs('tracking') ? 'active' : '' }}" href="{{ route('tracking') }}">Lacak</a>
             @auth
-
                 @if(auth()->user()->isCustomerMode())
-
                     <div class="nav-cart-wrap" data-cart-nav>
-
                         <a class="{{ request()->routeIs('cart.*') ? 'active' : '' }}" href="{{ route('cart.index') }}">Keranjang <span class="cart-count">{{ array_sum(session('cart', [])) }}</span></a>
-
                         <div class="nav-cart-popover" data-cart-popover data-url="{{ route('cart.summary') }}" hidden></div>
-
                     </div>
-
                 @endif
-
-            @endauth
-
-            @auth
-
                 @if(auth()->user()->isOwner() || !auth()->user()->canAccessAdmin() || in_array(session('acting_as'), ['admin', 'customer'], true))
-
                     <a class="{{ request()->routeIs('customer.*') || request()->routeIs('owner.*') ? 'active' : '' }}" href="{{ auth()->user()->isStaff() ? route('owner.dashboard') : route('customer.dashboard') }}">Dashboard</a>
-
                 @endif
-
             @endauth
+
+            <details class="lotus-menu">
+                <summary>Info <x-encoer-icon name="chevron"/></summary>
+                <div class="lotus-menu-panel">
+                    @include('partials.lotus-navigation-info')
+                </div>
+            </details>
             <div class="mobile-policy-links">
                 <span class="mobile-menu-heading">Informasi Lotus</span>
-                <a href="{{ route('lotus.proof') }}">Galeri Proof</a>
-                <a href="{{ route('lotus.policy', 'terms') }}">Syarat dan Ketentuan</a>
-                <a href="{{ route('lotus.policy', 'refund') }}">Kebijakan Refund</a>
-                <a href="{{ route('lotus.policy', 'faq') }}">FAQ</a>
+                @include('partials.lotus-navigation-info')
             </div>
-
         </nav>
 
-
-
         <div class="nav-actions">
-<button class="btn btn-neutral install-desktop" type="button" data-install>Pasang aplikasi</button>
-
+            <button class="btn btn-neutral nav-install" type="button" data-install aria-label="Pasang aplikasi" title="Pasang aplikasi">
+                <x-encoer-icon name="install"/>
+            </button>
             @guest
-
-                <a class="btn btn-soft" href="{{ route('login') }}">Masuk</a>
-
+                <a class="btn btn-soft nav-login" href="{{ route('login') }}">Masuk</a>
                 <a class="btn btn-primary" href="{{ route('register') }}">Daftar</a>
-
             @else
                 <a class="btn btn-neutral nav-notifications" href="{{ route('notifications') }}"
                     aria-label="Notifikasi" title="Notifikasi" @if(request()->routeIs('notifications')) aria-current="page" @endif>
                     <x-encoer-icon name="bell"/>
                 </a>
-
                 @if(auth()->user()->canAccessAdmin() && !auth()->user()->isOwner() && in_array(session('acting_as'), ['admin', 'customer'], true))
-
                     <a class="btn btn-soft mode-switch" href="{{ route('auth.mode') }}">Mode: {{ auth()->user()->isStaff() ? 'Admin' : 'Customer' }}</a>
-
                 @endif
-
                 <form method="post" action="{{ route('logout') }}" data-confirm="Keluar dari akun? Perubahan pada form yang belum disimpan akan hilang." data-no-dirty-guard>
-
                     @csrf
-
                     <button class="btn btn-neutral" type="submit">Keluar</button>
-
                 </form>
-
             @endguest
-
         </div>
 
-
-
-        <button class="mobile-toggle" type="button" data-nav-toggle aria-controls="main-navigation" aria-label="Menu utama" aria-expanded="false"><x-encoer-icon name="menu" /></button>
-
+        <button class="mobile-toggle" type="button" data-nav-toggle aria-controls="main-navigation" aria-label="Menu utama" aria-expanded="false">
+            <x-encoer-icon name="menu"/>
+        </button>
     </div>
-
 </header>
 
 

@@ -2,7 +2,6 @@
   const all = selector => [...document.querySelectorAll(selector)];
   const banner = document.querySelector('[data-install-banner]');
   const dialog = document.querySelector('#install-dialog');
-  const status = document.querySelector('[data-push-status]');
   const media = window.matchMedia('(display-mode: standalone)');
   const isIOS = /iPad|iPhone|iPod/.test(navigator.userAgent) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
   const isMobile = isIOS || /Android/.test(navigator.userAgent);
@@ -13,7 +12,6 @@
   let bannerTimer;
   let dismissed = false;
   let registrationError;
-  const updateStatus = text => { if (status) status.textContent = text; };
   const csrf = () => document.querySelector('meta[name="csrf-token"]')?.content || '';
   const hideBanner = () => { if (banner) banner.hidden = true; };
   const hideInstalledUI = () => {
@@ -129,46 +127,122 @@
     const padded = normalized + '='.repeat((4 - normalized.length % 4) % 4);
     return Uint8Array.from(atob(padded), char => char.charCodeAt(0));
   };
-  const enable = document.querySelector('[data-enable-push]');
-  enable?.addEventListener('click', async () => {
-    enable.disabled = true;
+  const settings = document.querySelector('[data-push-settings]');
+  if (!settings) return;
+
+  const status = settings.querySelector('[data-push-status]');
+  const label = settings.querySelector('[data-push-state]');
+  const toggle = settings.querySelector('[data-toggle-push]');
+  const help = document.querySelector('#push-help');
+  const test = help.querySelector('[data-test-push]');
+  const testResult = help.querySelector('[data-push-test-result]');
+  const states = {
+    loading: ['Memeriksa', 'Memeriksa…', 'Memeriksa perangkat ini.'],
+    active: ['Aktif', 'Nonaktifkan', 'Browser ini menerima push untuk akunmu.'],
+    inactive: ['Nonaktif', 'Aktifkan', 'Aktifkan push agar update muncul di perangkat ini.'],
+    blocked: ['Diblokir', null, 'Ubah izin notifikasi di pengaturan browser.'],
+    install: ['Perlu dipasang', null, 'Buka aplikasi dari Layar Utama untuk mengaktifkan push di iPhone atau iPad.'],
+    unavailable: ['Tidak tersedia', null, 'Push belum tersedia di browser ini.'],
+    error: ['Belum terverifikasi', 'Cek ulang', 'Status perangkat belum bisa diperiksa.'],
+  };
+  let state;
+  let busy = false;
+
+  const renderState = (next, message) => {
+    state = next;
+    const [title, action, hint] = states[next];
+    label.textContent = title;
+    label.dataset.state = next;
+    status.textContent = message ?? hint;
+    toggle.hidden = !action;
+    toggle.disabled = busy || next === 'loading';
+    toggle.textContent = action ?? '';
+    toggle.classList.toggle('btn-neutral', next === 'active');
+    toggle.classList.toggle('btn-primary', next !== 'active');
+    test.hidden = next !== 'active';
+  };
+
+  const checkStatus = async () => {
+    if (!secure) return ['unavailable', 'Buka situs melalui HTTPS untuk memakai push.'];
+    if (!settings.dataset.key) return ['unavailable', 'Push belum dikonfigurasi oleh pengelola.'];
+    if (isIOS && !installed()) return ['install'];
+    if (!('Notification' in window) || !('PushManager' in window)) return ['unavailable'];
+    if (Notification.permission === 'denied') return ['blocked'];
+    if (Notification.permission !== 'granted') return ['inactive'];
+    const reg = await readyRegistration();
+    const subscription = await reg.pushManager.getSubscription();
+    if (!subscription) return ['inactive'];
+    const result = await request(settings.dataset.statusUrl, 'POST', {endpoint: subscription.endpoint});
+    return [result.active ? 'active' : 'inactive'];
+  };
+
+  const refreshStatus = async () => {
+    if (busy) return;
+    busy = true;
     try {
-      if (!secure) throw new Error('Notifikasi HP membutuhkan alamat HTTPS. Gunakan alamat situs yang aman terlebih dahulu.');
-      if (isIOS && !installed()) { showInstallHelp(); throw new Error('Di iPhone, pasang ENCOER.ID ke Layar Utama dan buka dari ikonnya terlebih dahulu. Push memerlukan iOS 16.4 atau lebih baru.'); }
-      if (!('Notification' in window) || !('PushManager' in window)) throw new Error('Browser ini belum mendukung notifikasi HP.');
-      if (!enable.dataset.key) throw new Error('Notifikasi belum dikonfigurasi oleh pengelola.');
-      // Permission request remains directly connected to the user's tap.
-      const permission = Notification.permission === 'granted' ? 'granted' : await Notification.requestPermission();
-      if (permission !== 'granted') throw new Error('Izin notifikasi belum diberikan. Aktifkan izin melalui pengaturan browser lalu coba lagi.');
-      updateStatus('Menghubungkan perangkat untuk menerima kabar pesanan…');
-      const reg = await readyRegistration();
-      const subscription = await reg.pushManager.getSubscription() || await reg.pushManager.subscribe({userVisibleOnly: true, applicationServerKey: toKey(enable.dataset.key)});
-      await request('/push-subscriptions', 'POST', subscription.toJSON());
-      updateStatus('Perangkat ini terdaftar. Pilih Kirim notifikasi percobaan untuk memeriksa penerimaan di HP.');
-    } catch (error) { updateStatus(error.message); }
-    finally { enable.disabled = false; }
+      const result = await checkStatus();
+      busy = false;
+      renderState(...result);
+    } catch (error) {
+      busy = false;
+      renderState('error', error.message);
+    }
+  };
+
+  document.querySelector('[data-open-push-help]').addEventListener('click', () => {
+    if (!help.open) help.showModal();
   });
-  document.querySelector('[data-disable-push]')?.addEventListener('click', async function () {
-    this.disabled = true;
+
+  toggle.addEventListener('click', async () => {
+    if (busy) return;
+    if (state === 'error') return refreshStatus();
+    busy = true;
+    toggle.disabled = true;
+    test.disabled = true;
+    const previous = state;
+    let message;
     try {
-      const reg = await readyRegistration();
-      const subscription = await reg.pushManager.getSubscription();
-      if (subscription) {
-        await request('/push-subscriptions', 'DELETE', {endpoint: subscription.endpoint});
-        await subscription.unsubscribe();
+      if (previous === 'active') {
+        const reg = await readyRegistration();
+        const subscription = await reg.pushManager.getSubscription();
+        if (subscription) {
+          await request('/push-subscriptions', 'DELETE', {endpoint: subscription.endpoint});
+          await subscription.unsubscribe();
+        }
+        testResult.textContent = '';
+      } else {
+        // Permission is requested directly from this button's click.
+        const permission = Notification.permission === 'granted' ? 'granted' : await Notification.requestPermission();
+        if (permission === 'granted') {
+          const reg = await readyRegistration();
+          const subscription = await reg.pushManager.getSubscription() || await reg.pushManager.subscribe({
+            userVisibleOnly: true, applicationServerKey: toKey(settings.dataset.key),
+          });
+          await request('/push-subscriptions', 'POST', subscription.toJSON());
+        }
       }
-      updateStatus('Notifikasi perangkat ini dinonaktifkan.');
-    } catch (error) { updateStatus(error.message); }
-    finally { this.disabled = false; }
+    } catch (error) { message = error.message; }
+
+    try {
+      const [next, hint] = await checkStatus();
+      busy = false;
+      renderState(next, message ?? hint);
+    } catch (error) {
+      busy = false;
+      renderState('error', message ?? error.message);
+    } finally { test.disabled = false; }
   });
-  document.querySelector('[data-test-push]')?.addEventListener('click', async function () {
-    this.disabled = true;
+
+  test.addEventListener('click', async () => {
+    test.disabled = true;
     try {
       const result = await request('/push-test', 'POST', {});
-      updateStatus(result.message);
-    } catch (error) { updateStatus(error.message); }
-    finally { this.disabled = false; }
+      testResult.textContent = result.message;
+    } catch (error) { testResult.textContent = error.message; }
+    finally { test.disabled = false; }
   });
-  if (status && !secure) updateStatus('Halaman masih memakai HTTP. Buka alamat HTTPS resmi untuk mengaktifkan notifikasi HP.');
-  else if (status && 'Notification' in window && Notification.permission === 'denied') updateStatus('Notifikasi diblokir. Ubah izin di pengaturan browser sebelum mengaktifkannya kembali.');
+
+  document.addEventListener('visibilitychange', () => { if (!document.hidden) void refreshStatus(); });
+  renderState('loading');
+  void refreshStatus();
 })();

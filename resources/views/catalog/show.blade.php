@@ -28,9 +28,12 @@
                 <div><strong>Fee per barang:</strong> Rp{{ number_format((int)$product->item_fee_idr, 0, ',', '.') }}</div>
             </div>
 
+            @php
+                $taxIncluded = ($product->tax_status ?? 'excluded') === 'included_estimate';
+            @endphp
             <p class="product-price-note">
                 Harga dapat naik atau turun mengikuti rate, estimasi berat, dan shipping aktual.
-                @if(($product->tax_status ?? 'excluded') === 'included_estimate')
+                @if($taxIncluded)
                     Harga saat ini sudah memasukkan estimasi tax, tetapi tetap dapat disesuaikan jika biaya aktual berbeda.
                 @else
                     Harga yang tertera merupakan harga bersih sebelum tax/pajak. Tagihan tambahan dapat diberikan setelah biaya aktual diketahui.
@@ -38,11 +41,11 @@
             </p>
 
             <div class="product-info-list">
-                <span>{{ ($product->tax_status ?? 'excluded') === 'included_estimate' ? '✅ Sudah termasuk estimasi tax' : '⚠️ Belum termasuk tax' }}</span>
-                @if($product->free_shipping)<span>✅ Free Shipping</span>@endif
-                @if($product->apply_fansign)<span>✅ Apply Fansign</span>@endif
-                @if($product->location_note)<span>📍 {{ $product->location_note }}</span>@endif
-                @if($product->event_date)<span>📅 {{ $product->event_date->translatedFormat('d F Y') }}</span>@endif
+                <span><x-encoer-icon :name="$taxIncluded ? 'check' : 'notice'"/> {{ $product->taxLabel() }}</span>
+                @if($product->free_shipping)<span><x-encoer-icon name="check"/> Free Shipping</span>@endif
+                @if($product->apply_fansign)<span><x-encoer-icon name="check"/> Apply Fansign</span>@endif
+                @if($product->location_note)<span><x-encoer-icon name="pin"/> {{ $product->location_note }}</span>@endif
+                @if($product->event_date)<span><x-encoer-icon name="calendar"/> {{ $product->event_date->translatedFormat('d F Y') }}</span>@endif
             </div>
         </div>
     </div>

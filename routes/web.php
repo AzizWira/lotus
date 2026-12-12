@@ -177,6 +177,7 @@ Route::middleware(['auth','verified'])->group(function(){
  Route::get('/notifications',[\App\Http\Controllers\NotificationController::class,'index'])->name('notifications');
  Route::post('/notifications/read',[\App\Http\Controllers\NotificationController::class,'read'])->name('notifications.read');
  Route::post('/push-test',[\App\Http\Controllers\NotificationController::class,'testPush'])->middleware('throttle:3,1')->name('push.test');
+ Route::post('/push-subscriptions/status',[\App\Http\Controllers\NotificationController::class,'subscriptionStatus'])->middleware('throttle:60,1')->name('push.status');
  Route::post('/push-subscriptions',[\App\Http\Controllers\NotificationController::class,'subscribe'])->middleware('throttle:20,1');
  Route::delete('/push-subscriptions',[\App\Http\Controllers\NotificationController::class,'unsubscribe']);
 });

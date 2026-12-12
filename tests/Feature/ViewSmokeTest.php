@@ -37,8 +37,12 @@ class ViewSmokeTest extends TestCase
 
         $this->actingAs($owner)->get(route('home'))->assertOk()
             ->assertSee('class="btn btn-neutral nav-notifications"', false)
-            ->assertSee('href="'.route('notifications').'"', false);
-        $this->get(route('notifications'))->assertOk()->assertSee('Tandai semua dibaca');
+            ->assertSee('href="'.route('notifications').'"', false)
+            ->assertSee('class="lotus-curtain"', false)->assertSee('Buka dashboard')->assertDontSee('Gabung rumah wishlist');
+        $this->get(route('owner.dashboard'))->assertOk()->assertSee('class="lotus-curtain"', false);
+        $this->get(route('notifications'))->assertOk()->assertSee('Tandai semua dibaca')
+            ->assertSee('data-toggle-push', false)->assertSee('id="push-help"', false)
+            ->assertDontSee('class="lotus-curtain"', false);
 
         foreach ([
             'owner.dashboard',
