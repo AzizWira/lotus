@@ -6,7 +6,15 @@
     <div class="actions">@foreach(\App\Support\Lotus::PROOF_STAGES as $key=>$label)<a class="btn {{ $stage===$key ? 'btn-primary' : 'btn-soft' }}" href="{{ route('lotus.proof',['stage'=>$key]) }}">{{ $label }}</a>@endforeach</div>
     <div class="grid grid-3" style="margin-top:20px">
         @forelse($proofs as $proof)
-            <figure class="card"><img class="testimony-photo" src="{{ asset(str_starts_with($proof->image_path,'images/') ? $proof->image_path : 'storage/'.$proof->image_path) }}" alt="{{ $proof->caption }}" loading="lazy"><figcaption>{{ $proof->caption }}</figcaption></figure>
+            @php
+                $sample = in_array($proof->image_path, [\App\Support\LotusArtwork::LEGACY_EVENT, \App\Support\LotusArtwork::PARCEL], true);
+                $caption = $sample ? 'Ilustrasi demo · '.\App\Support\Lotus::PROOF_STAGES[$proof->stage] : $proof->caption;
+                $hasImage = $sample || \App\Support\LotusArtwork::url($proof->image_path);
+            @endphp
+            <figure class="card">
+                <x-lotus-artwork :path="$sample ? null : $proof->image_path" :fallback="\App\Support\LotusArtwork::PARCEL" class="testimony-photo" loading="lazy" decoding="async"/>
+                <figcaption data-artwork-missing-caption="Foto proof tidak tersedia.">{{ $hasImage ? $caption : 'Foto proof tidak tersedia.' }}</figcaption>
+            </figure>
         @empty <div class="card empty">Belum ada foto pada album ini.</div> @endforelse
     </div>
     @include('partials.pagination',['paginator'=>$proofs])

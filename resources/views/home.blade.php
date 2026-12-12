@@ -9,7 +9,7 @@
   <div class="lotus-events">
     @forelse($events as $event)
       <a class="lotus-event card" href="{{ route('lotus.event', $event) }}">
-        @if($event->image_path)<img src="{{ asset('storage/'.$event->image_path) }}" alt="" loading="lazy">@endif
+        <x-lotus-artwork :path="$event->image_path === \App\Support\LotusArtwork::LEGACY_EVENT ? null : $event->image_path" :fallback="\App\Support\LotusArtwork::EVENT" loading="lazy" decoding="async"/>
         <div><h3>{{ $event->name }}</h3><span>Lihat koleksi</span></div>
       </a>
     @empty

@@ -2,9 +2,11 @@
 
 namespace Tests\Feature;
 
-use App\Models\{Batch, Invoice, LotusEvent, OrderAdjustment, Payment, Shipment, User};
+use App\Models\{Batch, Invoice, LotusEvent, OrderAdjustment, Payment, Product, Shipment, User};
 use Database\Seeders\DatabaseSeeder;
+use App\Support\LotusArtwork;
 use Illuminate\Foundation\Testing\RefreshDatabase;
+use Illuminate\Support\Facades\Storage;
 use Tests\TestCase;
 
 class DemoSeederTest extends TestCase
@@ -57,7 +59,20 @@ class DemoSeederTest extends TestCase
         $owner = User::where('role', 'owner')->firstOrFail();
         $this->assertCount(2, $invoice->groupedOrders);
         $this->assertEquals(2370, $payment->method_fee);
-        $this->get('/')->assertOk()->assertSee($event->name);
+        $event->update(['image_path' => LotusArtwork::LEGACY_EVENT]);
+        $this->get('/')->assertOk()->assertSee($event->name)
+            ->assertSee(LotusArtwork::EVENT)->assertDontSee('storage/images/lotus-event.svg');
+
+        $product = Product::where('slug', 'demo-japan-character-keyring')->firstOrFail();
+        $this->get(route('catalog.index'))->assertOk()
+            ->assertSee('images/lotus/keyrings.webp')->assertSee('images/lotus/acrylic-stand.webp');
+        Storage::fake('public')->put('products/uploaded-keyring.webp', file_get_contents(public_path('images/lotus/keyrings.webp')));
+        $product->update(['image_path' => 'products/uploaded-keyring.webp']);
+        $this->get(route('catalog.show', $product))->assertOk()->assertSee('storage/products/uploaded-keyring.webp')
+            ->assertSee('data-artwork-fallback', false);
+        $product->update(['image_path' => 'products/missing-keyring.webp']);
+        $this->get(route('catalog.show', $product))->assertOk()
+            ->assertSee('images/lotus/keyrings.webp')->assertDontSee('storage/products/missing-keyring.webp');
         $this->get(route('lotus.event', $event))->assertOk()->assertSee($event->name);
         $this->get(route('lotus.proof'))->assertOk()->assertSee('Proof CO');
         $this->get(route('lotus.policy', 'terms'))->assertOk()->assertSee('Payment 2');

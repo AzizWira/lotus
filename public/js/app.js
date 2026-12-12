@@ -736,3 +736,19 @@
   },true);
 
 })();
+
+function loadLotusArtworkFallback(image) {
+    const fallback = image.dataset.artworkFallback;
+    if (!fallback) return;
+    delete image.dataset.artworkFallback;
+    image.src = fallback;
+    const note = image.closest('.product-detail-grid')?.querySelector('[data-illustration-note]');
+    if (note) note.hidden = false;
+    const caption = image.closest('figure')?.querySelector('[data-artwork-missing-caption]');
+    if (caption) caption.textContent = caption.dataset.artworkMissingCaption;
+}
+
+document.querySelectorAll('img[data-artwork-fallback]').forEach((image) => {
+    image.addEventListener('error', () => loadLotusArtworkFallback(image), { once: true });
+    if (image.complete && image.naturalWidth === 0) loadLotusArtworkFallback(image);
+});

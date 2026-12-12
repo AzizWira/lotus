@@ -5,16 +5,7 @@
 <section class="section">
     <div class="container product-detail-grid">
         <div class="card product-detail-image">
-            @if($product->image_path)
-                <img src="{{ asset('storage/' . $product->image_path) }}" alt="{{ $product->name }}">
-            @else
-                <div class="product-placeholder">
-                    <div class="logo-pair">
-                        <img src="{{ asset('images/encoer-logo.png') }}" alt="ENCOER">
-                    </div>
-                    <span class="small muted">Foto produk belum tersedia</span>
-                </div>
-            @endif
+            <x-lotus-artwork :path="$product->image_path" :fallback="\App\Support\LotusArtwork::product($product)" :alt="$product->name" decoding="async"/>
         </div>
 
         <div class="product-detail-copy">
@@ -25,6 +16,7 @@
             </div>
 
             <h1>{{ $product->name }}</h1>
+            <p class="small muted" data-illustration-note @if(\App\Support\LotusArtwork::url($product->image_path)) hidden @endif>Ilustrasi produk</p>
             @if($product->description)<p class="muted">{{ $product->description }}</p>@endif
 
             @if($product->type === 'po' && $product->preorder)

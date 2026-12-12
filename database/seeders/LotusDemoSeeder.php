@@ -3,7 +3,7 @@
 namespace Database\Seeders;
 
 use App\Models\{Batch, Invoice, LotusEvent, Order, Payment, Product, StatusHistory, User};
-use App\Support\Lotus;
+use App\Support\{Lotus, LotusArtwork};
 use Illuminate\Database\Seeder;
 use Illuminate\Support\Facades\{DB, Storage};
 
@@ -13,7 +13,7 @@ class LotusDemoSeeder extends Seeder
     {
         $event = LotusEvent::updateOrCreate(['name' => 'Lotus Wishlist Festival'], [
             'description' => 'Koleksi contoh untuk mencoba alur pre-order LOTUS GO.',
-            'image_path' => 'images/lotus-event.svg',
+            'image_path' => LotusArtwork::EVENT,
             'active' => true,
         ]);
 
@@ -31,7 +31,7 @@ class LotusDemoSeeder extends Seeder
 
         foreach (['co', 'cn', 'ina'] as $stage) {
             DB::table('lotus_proofs')->updateOrInsert(['stage' => $stage, 'caption' => 'Contoh foto album '.$stage], [
-                'image_path' => 'images/lotus-event.svg', 'published' => true, 'created_at' => now(), 'updated_at' => now(),
+                'image_path' => LotusArtwork::PARCEL, 'published' => true, 'created_at' => now(), 'updated_at' => now(),
             ]);
         }
 
