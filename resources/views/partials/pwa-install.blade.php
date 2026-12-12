@@ -4,7 +4,7 @@
         <strong id="install-invite-title">Wishlist-mu, satu ketukan saja.</strong>
         <p>Pasang ENCOER.ID di layar utama untuk akses pesanan dan kabar paket lebih cepat.</p>
         <div class="actions">
-            <button type="button" class="btn btn-primary btn-sm install-icon-button" data-install aria-label="Pasang aplikasi" title="Pasang aplikasi"><x-encoer-icon name="install"/></button>
+            <button type="button" class="btn btn-primary btn-sm" data-install><x-encoer-icon name="download"/> Pasang aplikasi</button>
             <button type="button" class="install-later" data-dismiss-install>Nanti saja</button>
         </div>
     </div>

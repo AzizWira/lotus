@@ -76,7 +76,7 @@
 
         <div class="nav-actions">
             <button class="btn btn-neutral nav-install" type="button" data-install aria-label="Pasang aplikasi" title="Pasang aplikasi">
-                <x-encoer-icon name="install"/>
+                <x-encoer-icon name="download"/>
             </button>
             @guest
                 <a class="btn btn-soft nav-login" href="{{ route('login') }}">Masuk</a>

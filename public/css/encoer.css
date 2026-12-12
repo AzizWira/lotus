@@ -22,8 +22,7 @@ body{background:#fcf9f5 url('/images/pattern.svg');font-family:'DM Sans',sans-se
 .topbar .navlinks a {padding:8px 10px;white-space:nowrap}
 .topbar .nav-actions {flex-shrink:0;gap:8px}
 .topbar .nav-actions .btn {min-height:40px;white-space:nowrap;padding:8px 12px}
-.topbar .nav-actions .nav-notifications,.topbar .nav-actions .nav-install,
-.install-icon-button {width:40px;min-height:40px;padding:0;flex-shrink:0}
+.topbar .nav-actions .nav-notifications,.topbar .nav-actions .nav-install {width:40px;min-height:40px;padding:0;flex-shrink:0}
 .nav-notifications[aria-current] {background:#f2e9f6;color:#735083}
 .lotus-menu {position:relative;flex-shrink:0}
 .lotus-menu summary {list-style:none;display:flex;gap:4px;align-items:center;cursor:pointer;padding:8px 9px;border-radius:8px;color:#806d65;font-size:12px;font-weight:700}
