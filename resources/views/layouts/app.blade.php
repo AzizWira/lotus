@@ -122,6 +122,10 @@
                 <a class="btn btn-primary" href="{{ route('register') }}">Daftar</a>
 
             @else
+                <a class="btn btn-neutral nav-notifications" href="{{ route('notifications') }}"
+                    aria-label="Notifikasi" title="Notifikasi" @if(request()->routeIs('notifications')) aria-current="page" @endif>
+                    <x-encoer-icon name="bell"/>
+                </a>
 
                 @if(auth()->user()->canAccessAdmin() && !auth()->user()->isOwner() && in_array(session('acting_as'), ['admin', 'customer'], true))
 

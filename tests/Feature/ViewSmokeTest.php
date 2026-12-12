@@ -30,10 +30,15 @@ class ViewSmokeTest extends TestCase
             'active' => true,
         ]);
 
-        $this->get(route('home'))->assertOk();
+        $this->get(route('home'))->assertOk()->assertDontSee('nav-notifications', false);
         $this->get(route('catalog.index'))->assertOk();
         $this->get(route('calculator'))->assertOk();
         $this->get(route('tracking'))->assertOk();
+
+        $this->actingAs($owner)->get(route('home'))->assertOk()
+            ->assertSee('class="btn btn-neutral nav-notifications"', false)
+            ->assertSee('href="'.route('notifications').'"', false);
+        $this->get(route('notifications'))->assertOk()->assertSee('Tandai semua dibaca');
 
         foreach ([
             'owner.dashboard',

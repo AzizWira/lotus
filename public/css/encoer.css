@@ -18,6 +18,9 @@ body{background:#fcf9f5 url('/images/pattern.svg');font-family:'DM Sans',sans-se
 .lotus-menu summary {list-style:none;cursor:pointer;padding:8px;border-radius:8px;background:#f2e9f6}
 .lotus-menu nav {position:absolute;right:0;top:100%;z-index:60;background:#fffdfb;border:1px solid #e8deeb;border-radius:12px;padding:10px;min-width:210px;box-shadow:0 8px 25px #705b4520}
 .lotus-menu nav a {display:block;padding:9px 12px}
+.nav-actions .nav-notifications {padding:0;width:40px;min-height:40px;flex-shrink:0}
+.nav-notifications[aria-current] {background:#f2e9f6;color:#735083}
+@media(max-width:760px) {.nav-actions .nav-notifications {display:none}}
 .mobile-menu-heading,.mobile-policy-links {display:none}
 .lotus-location-links {margin-top:12px}
 @media(max-width:980px) {
