@@ -77,7 +77,7 @@ class DemoDataSeeder extends Seeder
                 'country_id' => $kr->id,
                 'type' => 'po',
                 'name' => 'CORTIS 2nd EP Album [GREENGREEN]',
-                'description' => 'Contoh PO lengkap dengan beberapa sumber website, pricelist, DP per variasi, dan estimasi berat.',
+                'description' => 'Contoh PO lengkap dengan beberapa sumber website, pricelist, harga penuh per variasi, dan estimasi berat.',
                 'active' => true,
                 'item_fee_idr' => 12500,
                 'free_shipping' => false,
@@ -86,7 +86,7 @@ class DemoDataSeeder extends Seeder
                 'apply_fansign' => false,
                 'location_note' => 'Sidoarjo, Jawa Timur',
                 'event_date' => now()->addDays(12)->toDateString(),
-                'payment_scheme' => ['type' => 'dp', 'amount' => null, 'percent' => 60, 'deadline_days' => 3],
+                'payment_scheme' => ['type' => 'full'],
             ]
         );
         ProductVariant::where('product_id', $cortis->id)->whereNull('source_label')->delete();
@@ -138,7 +138,7 @@ class DemoDataSeeder extends Seeder
                 'country_id' => $kr->id,
                 'type' => 'po',
                 'name' => 'ENHYPEN The Sin : Bliss',
-                'description' => 'Contoh PO dengan dua website sumber dan DP berbeda di setiap variasi.',
+                'description' => 'Contoh PO dengan dua website sumber dan harga penuh per variasi.',
                 'active' => true,
                 'item_fee_idr' => 12500,
                 'free_shipping' => false,
@@ -147,7 +147,7 @@ class DemoDataSeeder extends Seeder
                 'apply_fansign' => true,
                 'location_note' => 'Sidoarjo, Jawa Timur',
                 'event_date' => now()->addDays(7)->toDateString(),
-                'payment_scheme' => ['type' => 'dp', 'amount' => null, 'percent' => 60, 'deadline_days' => 3],
+                'payment_scheme' => ['type' => 'full'],
             ]
         );
         $enhypen->preorder()->updateOrCreate([], [
@@ -278,13 +278,14 @@ class DemoDataSeeder extends Seeder
             [
                 'customer_id' => $naya->id,
                 'order_id' => $poOrder->id,
-                'type' => 'dp',
-                'amount' => 150000,
+                'type' => 'full',
+                'payment_stage' => 1,
+                'amount' => 241000,
                 'paid_amount' => 0,
                 'penalty_amount' => 0,
-                'deadline_at' => now()->addDays(2),
+                'deadline_at' => null,
                 'status' => 'unpaid',
-                'notes' => 'DP awal contoh PO.',
+                'notes' => 'Payment 1 contoh order PO manual.',
             ]
         );
 
@@ -438,13 +439,16 @@ class DemoDataSeeder extends Seeder
             [
                 'customer_id' => $naya->id,
                 'order_id' => $batchChOrder->id,
-                'type' => 'dp',
+                'type' => 'pelunasan',
+                'payment_stage' => 2,
+                'package_size' => 'small',
+                'shopee_url' => 'https://example.com/lotus-demo/small',
                 'amount' => 60000,
                 'paid_amount' => 0,
-                'penalty_amount' => 4000,
+                'penalty_amount' => 2000,
                 'deadline_at' => now()->subDays(2),
                 'status' => 'overdue',
-                'notes' => 'Contoh DP terlambat 2 hari, denda Rp2.000/hari.',
+                'notes' => 'Contoh Payment 2 untuk tax dan ongkir internasional. Denda Rp1.000 per hari.',
             ]
         );
 

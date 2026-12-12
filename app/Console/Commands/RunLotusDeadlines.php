@@ -30,6 +30,7 @@ class RunLotusDeadlines extends Command
             ->where('deadline_at', '<=', now()->addDay())
             ->with(['order', 'groupedOrders', 'customer'])->chunkById(150, function ($invoices) {
                 foreach ($invoices as $invoice) {
+                    $invoice->recalculatePenalty();
                     $this->remind($invoice);
                 }
             });
@@ -64,7 +65,6 @@ class RunLotusDeadlines extends Command
         if (!$kind) {
             return;
         }
-        $invoice->recalculatePenalty();
         DB::transaction(function () use ($invoice, $kind, $month) {
             $current = Invoice::whereKey($invoice->id)->lockForUpdate()->first();
             if (!$current || ($kind === 'shipping' ? $current->status !== 'paid' : !in_array($current->status, ['unpaid', 'partial', 'overdue'], true))) {

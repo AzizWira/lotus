@@ -28,6 +28,16 @@ class OrderStatusService
         return self::FALLBACK_LABELS[$status]??ucwords(str_replace('_',' ',$status));
     }
 
+    public static function customerLabel(Order $order, string $status): string
+    {
+        return match ($status) {
+            'arrived_wh' => $order->currency_code === 'CNY' ? 'Arrived CN' : self::label($status),
+            'otw_indo' => 'OTW INA',
+            'arrived_indo' => 'Arrived INA',
+            default => self::label($status),
+        };
+    }
+
     public static function color(string $status): string
     {
         if (Schema::hasTable('status_definitions')) {

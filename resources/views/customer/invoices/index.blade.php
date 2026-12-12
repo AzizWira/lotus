@@ -28,13 +28,14 @@
             @php
                 $first = $group->first();
                 $order = $first->order;
+                $grouped = $first->payment_stage === 2 && $first->groupedOrders->isNotEmpty();
                 $item = $order?->items?->first();
             @endphp
             <section class="card invoice-ledger-card">
                 <div class="invoice-ledger-head">
                     <div>
-                        <div class="eyebrow">{{ $order?->order_number ?: 'TAGIHAN MANUAL' }}</div>
-                        <h3>{{ $item?->item_name ?: 'Tagihan' }}</h3>
+                        <div class="eyebrow">{{ $grouped ? 'PAYMENT 2' : ($order?->order_number ?: 'TAGIHAN MANUAL') }}</div>
+                        <h3>{{ $grouped ? $first->groupedOrders->count().' pesanan dalam satu tagihan' : ($item?->item_name ?: 'Tagihan') }}</h3>
                         <div class="small muted">
                             @if($order?->batch)
                                 Batch {{ $order->batch->code }}

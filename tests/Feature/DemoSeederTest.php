@@ -32,7 +32,7 @@ class DemoSeederTest extends TestCase
         $this->assertDatabaseHas('products', ['name' => 'CORTIS 2nd EP Album [GREENGREEN]', 'type' => 'po']);
         $this->assertDatabaseHas('product_variants', ['source_label' => 'Korean Web', 'name' => 'Photobook Ver', 'dp_amount_idr' => 250000]);
         $this->assertDatabaseHas('shipping_options', ['label' => 'Free Shipping', 'amount_foreign' => 0]);
-        $this->assertDatabaseHas('invoices', ['invoice_number' => 'INV-DEMO-B-002', 'status' => 'overdue']);
+        $this->assertDatabaseHas('invoices', ['invoice_number' => 'INV-DEMO-B-002', 'status' => 'overdue', 'payment_stage' => 2, 'penalty_amount' => 2000]);
         $this->assertDatabaseHas('payments', ['payment_number' => 'PAY-DEMO-PENDING-001', 'status' => 'pending']);
         $this->assertDatabaseHas('invoices', ['invoice_number' => 'INV-DEMO-KRG-001', 'type' => 'kekurangan', 'amount' => 50000]);
         $this->assertTrue(OrderAdjustment::where('legacy_key', 'DEMO-KRG-001')->exists());
@@ -48,6 +48,8 @@ class DemoSeederTest extends TestCase
             );
         }
 
+        $this->assertDatabaseHas('invoices', ['invoice_number' => 'INV-DEMO-PO-001', 'type' => 'full', 'amount' => 241000]);
+        $this->assertDatabaseMissing('invoices', ['type' => 'dp']);
         $event = LotusEvent::firstOrFail();
         $invoice = Invoice::where('invoice_number', 'INV-LOTUS-P2-TAGIH')->firstOrFail();
         $payment = Payment::where('payment_number', 'PAY-LOTUS-DEMO-PERIKSA')->firstOrFail();
