@@ -114,14 +114,25 @@
     return timeout(navigator.serviceWorker.ready);
   };
   const request = async (url, method, data) => {
-    const response = await fetch(url, {
-      method,
-      headers: {'Content-Type': 'application/json', Accept: 'application/json', 'X-CSRF-TOKEN': csrf()},
-      body: JSON.stringify(data),
-    });
-    const result = await response.json().catch(() => ({}));
-    if (!response.ok) throw new Error(Object.values(result.errors || {}).flat()[0] || result.message || 'Permintaan belum berhasil. Pastikan kamu sudah login lalu coba kembali.');
-    return result;
+    const controller = new AbortController();
+    const timer = setTimeout(() => controller.abort(), 12000);
+    try {
+      const response = await fetch(url, {
+        method,
+        headers: {'Content-Type': 'application/json', Accept: 'application/json', 'X-CSRF-TOKEN': csrf()},
+        body: JSON.stringify(data),
+        signal: controller.signal,
+      });
+      const result = await response.json().catch(() => ({}));
+      if (controller.signal.aborted) throw controller.signal.reason;
+      if (!response.ok) throw new Error(Object.values(result.errors || {}).flat()[0] || result.message || 'Permintaan belum berhasil. Pastikan kamu sudah login lalu coba kembali.');
+      return result;
+    } catch (error) {
+      if (controller.signal.aborted) throw new Error('Belum ada respons dari website. Periksa koneksi dan cek kembali status notifikasi sebelum mencoba lagi.');
+      throw error;
+    } finally {
+      clearTimeout(timer);
+    }
   };
   const toKey = value => {
     const normalized = value.replace(/-/g, '+').replace(/_/g, '/');
@@ -252,6 +263,7 @@
 
   test.addEventListener('click', async () => {
     test.disabled = true;
+    testResult.textContent = 'Mengirim permintaan tes…';
     try {
       const result = await request('/push-test', 'POST', {});
       testResult.textContent = result.message;

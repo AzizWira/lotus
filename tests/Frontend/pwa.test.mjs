@@ -39,13 +39,16 @@ function app(options={}){
   const Notification={permission:options.permission||'granted',async requestPermission(){permissionRequests++;return this.permission=options.permissionResult||'granted';}};
   window.Notification=Notification;
   const navigator={userAgent:options.ios?'iPhone Safari':options.android?'Android Chrome/130.0':'Chrome Desktop',platform:options.ios?'iPhone':'Win32',maxTouchPoints:0,standalone:false,serviceWorker:{register:()=>options.registrationFails?Promise.reject(new Error('registration failed')):Promise.resolve(reg),ready:Promise.resolve(reg)}};
-  const context={window,navigator,Notification,document:{querySelector:selector=>selector==='meta[name="csrf-token"]'?{content:'test-csrf'}:map[selector]||null,querySelectorAll:selector=>map[selector]?[map[selector]]:[],createElement:()=>new Element(),addEventListener(){}},localStorage:{getItem:key=>store.get(key),setItem:(key,value)=>store.set(key,value)},setTimeout:(handler,delay)=>{const id=++timerId;timers.set(id,{handler,delay});return id;},clearTimeout:id=>timers.delete(id),Date,Uint8Array,atob:value=>Buffer.from(value,'base64').toString('binary'),fetch:async(url,init)=>{requests.push({url,...init});if(url==='/push-subscriptions/status') return {ok:true,json:async()=>({active})};
+  const context={window,navigator,Notification,AbortController,document:{querySelector:selector=>selector==='meta[name="csrf-token"]'?{content:'test-csrf'}:map[selector]||null,querySelectorAll:selector=>map[selector]?[map[selector]]:[],createElement:()=>new Element(),addEventListener(){}},localStorage:{getItem:key=>store.get(key),setItem:(key,value)=>store.set(key,value)},setTimeout:(handler,delay)=>{const id=++timerId;timers.set(id,{handler,delay});return id;},clearTimeout:id=>timers.delete(id),Date,Uint8Array,atob:value=>Buffer.from(value,'base64').toString('binary'),fetch:async(url,init)=>{requests.push({url,...init});if(url==='/push-subscriptions/status') return {ok:true,json:async()=>({active})};
+    if (options.testTimeout && url === '/push-test') {
+      return new Promise((_, reject) => init.signal.addEventListener('abort', () => reject(init.signal.reason), {once:true}));
+    }
     if(options.serverFails) return {ok:false,json:async()=>({message:'Gagal menyimpan perangkat.'})};
     if(url==='/push-subscriptions') active=init.method==='POST';
     return {ok:true,json:async()=>({message:'Notifikasi percobaan masuk antrean pengiriman.'})};}};
   vm.runInNewContext(source,context);
   const runTimer = delay => {for(const [id,timer] of timers){if(timer.delay===delay){timers.delete(id);timer.handler();}}};
-  return {events,install,dismiss,close,banner,dialog,help,steps,status,toggle,state,pushHelp,openHelp,pushTest,testResult,store,requests,runBannerTimer:()=>runTimer(1600),runRetryTimer:()=>runTimer(750),get permissionRequests(){return permissionRequests;},get unsubscribed(){return unsubscribed;},get subscribeAttempts(){return subscribeAttempts;}};
+  return {events,install,dismiss,close,banner,dialog,help,steps,status,toggle,state,pushHelp,openHelp,pushTest,testResult,store,requests,runBannerTimer:()=>runTimer(1600),runRetryTimer:()=>runTimer(750),runRequestTimeout:()=>runTimer(12000),get permissionRequests(){return permissionRequests;},get unsubscribed(){return unsubscribed;},get subscribeAttempts(){return subscribeAttempts;}};
 }
 
 test('native install prompt is shown only after a tap and consumed once',async()=>{
@@ -150,6 +153,45 @@ test('test notification reports queueing instead of delivery', async () => {
   await a.pushTest.click();
   assert.equal(a.requests.at(-1).url,'/push-test');
   assert.match(a.testResult.textContent,/antrean/);
+});
+
+test('a slow test request times out without leaving the button locked', async () => {
+  const a = app({testTimeout:true});
+  await settle();
+  const request = a.pushTest.click();
+  assert.match(a.testResult.textContent, /Mengirim permintaan/);
+  a.runRequestTimeout();
+  await request;
+  assert.equal(a.pushTest.disabled, false);
+  assert.match(a.testResult.textContent, /Belum ada respons/);
+});
+
+test('closing notification help does not show the page processing toast', () => {
+  const appSource = fs.readFileSync(new URL('../../public/js/app.js', import.meta.url), 'utf8');
+  const toast = {hidden:false, classList:{remove(){}}, querySelector:()=>null, setAttribute(){}};
+  const forms = ['dialog', 'post'].map(method => {
+    const form = new EventTarget();
+    Object.assign(form, {
+      method, dataset:{}, querySelector:()=>null, querySelectorAll:()=>[],
+      getAttribute:name => name === 'method' ? method : null,
+      hasAttribute:()=>false,
+    });
+    return form;
+  });
+  vm.runInNewContext(appSource, {
+    window:{addEventListener(){}},
+    document:{
+      addEventListener(){},
+      querySelector:selector => selector === '[data-processing-toast]' ? toast : null,
+      querySelectorAll:selector => selector === 'form' ? forms : [],
+    },
+  });
+  forms[0].dispatchEvent(new Event('submit', {cancelable:true}));
+  assert.equal(toast.hidden, true);
+  assert.equal(forms[0].dataset.submitting, undefined);
+  forms[1].dispatchEvent(new Event('submit', {cancelable:true}));
+  assert.equal(toast.hidden, false);
+  assert.equal(forms[1].dataset.submitting, '1');
 });
 
 test('disabling unsubscribes only after server removal succeeds', async () => {

@@ -325,7 +325,7 @@
 
   const isMutationForm=form=>{
     const method=(form.getAttribute('method')||'get').toLowerCase();
-    return method!=='get' && !form.hasAttribute('data-no-dirty-guard');
+    return method!=='get' && method!=='dialog' && !form.hasAttribute('data-no-dirty-guard');
   };
 
   qa('form').forEach(form=>{
@@ -350,7 +350,7 @@
 
   // Satu handler konfirmasi untuk logout/destructive action dan untuk mencegah perubahan pada form lain hilang.
   qa('form').forEach(form=>form.addEventListener('submit',event=>{
-    if(event.defaultPrevented || form.dataset.confirmed==='1') return;
+    if(event.defaultPrevented || form.method==='dialog' || form.dataset.confirmed==='1') return;
 
     const otherDirty=otherDirtyForms(form);
     const explicitMessage=form.dataset.confirm||'';
@@ -379,7 +379,7 @@
   qa('form').forEach(form=>form.addEventListener('submit',event=>{
     if(event.defaultPrevented) return;
     const method=(form.getAttribute('method')||'get').toLowerCase();
-    if(method==='get' || form.hasAttribute('data-async-form')) return;
+    if(method==='get' || method==='dialog' || form.hasAttribute('data-async-form')) return;
 
     if(form.dataset.submitting==='1'){
       event.preventDefault();
