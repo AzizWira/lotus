@@ -45,6 +45,16 @@
 </head>
 
 <body>
+@php
+    $accountMode = auth()->user()?->currentMode();
+    $accountRoute = match ($accountMode) {
+        'owner', 'admin' => 'owner.dashboard',
+        'customer' => 'customer.dashboard',
+        'unselected' => 'auth.mode',
+        default => 'login',
+    };
+@endphp
+
 @if(request()->routeIs('home', 'customer.dashboard', 'owner.dashboard'))
     <div class="lotus-curtain" aria-hidden="true"><span></span><span></span></div>
 @endif
@@ -73,8 +83,8 @@
                         <div class="nav-cart-popover" data-cart-popover data-url="{{ route('cart.summary') }}" hidden></div>
                     </div>
                 @endif
-                @if(auth()->user()->isOwner() || !auth()->user()->canAccessAdmin() || in_array(session('acting_as'), ['admin', 'customer'], true))
-                    <a class="{{ request()->routeIs('customer.*') || request()->routeIs('owner.*') ? 'active' : '' }}" href="{{ auth()->user()->isStaff() ? route('owner.dashboard') : route('customer.dashboard') }}">Dashboard</a>
+                @if($accountMode !== 'unselected')
+                    <a class="{{ request()->routeIs('customer.*') || request()->routeIs('owner.*') ? 'active' : '' }}" href="{{ route($accountRoute) }}">Dashboard</a>
                 @endif
             @endauth
 
@@ -266,7 +276,13 @@
 
 @stack('scripts')
 
-<nav class="mobile-dock" aria-label="Navigasi utama"><a href="/"><x-encoer-icon name="home"/>Beranda</a><a href="/shop"><x-encoer-icon name="bag"/>Katalog</a><a href="/tracking"><x-encoer-icon name="parcel"/>Lacak</a><a href="/notifications"><x-encoer-icon name="bell"/>Notifikasi</a><a href="/dashboard"><x-encoer-icon name="user"/>Akun</a></nav>
+<nav class="mobile-dock" aria-label="Navigasi utama">
+    <a href="{{ route('home') }}"><x-encoer-icon name="home"/>Beranda</a>
+    <a href="{{ route('catalog.index') }}"><x-encoer-icon name="bag"/>Katalog</a>
+    <a href="{{ route('tracking') }}"><x-encoer-icon name="parcel"/>Lacak</a>
+    <a href="{{ route('notifications') }}"><x-encoer-icon name="bell"/>Notifikasi</a>
+    <a href="{{ route($accountRoute) }}"><x-encoer-icon name="user"/>Akun</a>
+</nav>
 
 @include('partials.pwa-install')
 <script src="{{ asset('js/pwa.js') }}?v={{ filemtime(public_path('js/pwa.js')) }}" defer></script></body>
