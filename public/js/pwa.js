@@ -5,6 +5,7 @@
   const media = window.matchMedia('(display-mode: standalone)');
   const isIOS = /iPad|iPhone|iPod/.test(navigator.userAgent) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
   const isMobile = isIOS || /Android/.test(navigator.userAgent);
+  const isAndroidChrome = /Android/.test(navigator.userAgent) && /Chrome\//.test(navigator.userAgent);
   const isEmbedded = /FBAN|FBAV|Instagram|Line\/|MicroMessenger/.test(navigator.userAgent);
   const installed = () => media.matches || navigator.standalone === true;
   const secure = window.isSecureContext;
@@ -127,6 +128,24 @@
     const padded = normalized + '='.repeat((4 - normalized.length % 4) % 4);
     return Uint8Array.from(atob(padded), char => char.charCodeAt(0));
   };
+  const subscribeDevice = async (pushManager, key) => {
+    const options = {userVisibleOnly: true, applicationServerKey: toKey(key)};
+    const isServiceFailure = error => /registration failed\s*-\s*(push service|network) error/i.test(error.message);
+    try {
+      return await pushManager.subscribe(options);
+    } catch (error) {
+      if (!isServiceFailure(error)) throw error;
+      if (isAndroidChrome) {
+        await new Promise(resolve => setTimeout(resolve, 750));
+        try {
+          return await pushManager.subscribe(options);
+        } catch (retryError) {
+          if (!isServiceFailure(retryError)) throw retryError;
+        }
+      }
+      throw new Error('Browser belum berhasil mendaftarkan perangkat ke layanan push. Coba koneksi lain lalu ketuk Aktifkan lagi. Lihat panduan lewat ikon bantuan.');
+    }
+  };
   const settings = document.querySelector('[data-push-settings]');
   if (!settings) return;
 
@@ -215,9 +234,7 @@
         const permission = Notification.permission === 'granted' ? 'granted' : await Notification.requestPermission();
         if (permission === 'granted') {
           const reg = await readyRegistration();
-          const subscription = await reg.pushManager.getSubscription() || await reg.pushManager.subscribe({
-            userVisibleOnly: true, applicationServerKey: toKey(settings.dataset.key),
-          });
+          const subscription = await reg.pushManager.getSubscription() || await subscribeDevice(reg.pushManager, settings.dataset.key);
           await request('/push-subscriptions', 'POST', subscription.toJSON());
         }
       }

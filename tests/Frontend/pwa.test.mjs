@@ -24,18 +24,28 @@ function app(options={}){
   dialog.querySelector=selector=>selector==='[data-install-help]'?help:steps;
   const map={'[data-install]':install,'[data-dismiss-install]':dismiss,'[data-close-install]':close,'[data-install-banner]':banner,'#install-dialog':dialog,'[data-push-settings]':settings,'#push-help':pushHelp,'[data-open-push-help]':openHelp};
   const subscription={endpoint:'https://fcm.googleapis.com/fcm/send/test',toJSON(){return {endpoint:this.endpoint,keys:{p256dh:'test',auth:'test'}};},async unsubscribe(){unsubscribed=true;subscribed=false;}};
-  const reg={pushManager:{async getSubscription(){return subscribed?subscription:null;},async subscribe(){subscribed=true;return subscription;}}};
+  let subscribeAttempts = 0;
+  const reg={pushManager:{
+    async getSubscription(){return subscribed?subscription:null;},
+    async subscribe(){
+      subscribeAttempts++;
+      if (subscribeAttempts <= (options.serviceFailures ?? 0)) throw new Error('Registration failed - push service error');
+      subscribed=true;
+      return subscription;
+    },
+  }};
   const media={matches:!!options.installed,addEventListener(){}};
   const window={isSecureContext:options.secure!==false,matchMedia:()=>media,PushManager:class{},Notification:null,addEventListener:(name,handler)=>{events[name]=handler;}};
   const Notification={permission:options.permission||'granted',async requestPermission(){permissionRequests++;return this.permission=options.permissionResult||'granted';}};
   window.Notification=Notification;
-  const navigator={userAgent:options.ios?'iPhone Safari':options.android?'Android Chrome':'Chrome Desktop',platform:options.ios?'iPhone':'Win32',maxTouchPoints:0,standalone:false,serviceWorker:{register:()=>options.registrationFails?Promise.reject(new Error('registration failed')):Promise.resolve(reg),ready:Promise.resolve(reg)}};
+  const navigator={userAgent:options.ios?'iPhone Safari':options.android?'Android Chrome/130.0':'Chrome Desktop',platform:options.ios?'iPhone':'Win32',maxTouchPoints:0,standalone:false,serviceWorker:{register:()=>options.registrationFails?Promise.reject(new Error('registration failed')):Promise.resolve(reg),ready:Promise.resolve(reg)}};
   const context={window,navigator,Notification,document:{querySelector:selector=>selector==='meta[name="csrf-token"]'?{content:'test-csrf'}:map[selector]||null,querySelectorAll:selector=>map[selector]?[map[selector]]:[],createElement:()=>new Element(),addEventListener(){}},localStorage:{getItem:key=>store.get(key),setItem:(key,value)=>store.set(key,value)},setTimeout:(handler,delay)=>{const id=++timerId;timers.set(id,{handler,delay});return id;},clearTimeout:id=>timers.delete(id),Date,Uint8Array,atob:value=>Buffer.from(value,'base64').toString('binary'),fetch:async(url,init)=>{requests.push({url,...init});if(url==='/push-subscriptions/status') return {ok:true,json:async()=>({active})};
     if(options.serverFails) return {ok:false,json:async()=>({message:'Gagal menyimpan perangkat.'})};
     if(url==='/push-subscriptions') active=init.method==='POST';
     return {ok:true,json:async()=>({message:'Notifikasi percobaan masuk antrean pengiriman.'})};}};
   vm.runInNewContext(source,context);
-  return {events,install,dismiss,close,banner,dialog,help,steps,status,toggle,state,pushHelp,openHelp,pushTest,testResult,store,requests,runBannerTimer(){for(const [id,timer] of timers){if(timer.delay===1600){timers.delete(id);timer.handler();}}},get permissionRequests(){return permissionRequests;},get unsubscribed(){return unsubscribed;}};
+  const runTimer = delay => {for(const [id,timer] of timers){if(timer.delay===delay){timers.delete(id);timer.handler();}}};
+  return {events,install,dismiss,close,banner,dialog,help,steps,status,toggle,state,pushHelp,openHelp,pushTest,testResult,store,requests,runBannerTimer:()=>runTimer(1600),runRetryTimer:()=>runTimer(750),get permissionRequests(){return permissionRequests;},get unsubscribed(){return unsubscribed;},get subscribeAttempts(){return subscribeAttempts;}};
 }
 
 test('native install prompt is shown only after a tap and consumed once',async()=>{
@@ -98,6 +108,32 @@ test('registration failure shows an unknown state with a retry action', async ()
   assert.match(a.status.textContent,/gagal dimuat/);
   assert.equal(a.toggle.textContent,'Cek ulang');
   assert.equal(a.toggle.disabled,false);
+});
+
+test('Chrome on Android retries a temporary push service error', async () => {
+  const a = app({android:true, installed:true, existingSubscription:false, serviceFailures:1});
+  await settle();
+  const activation = a.toggle.click();
+  await settle();
+  a.runRetryTimer();
+  await activation;
+  assert.equal(a.subscribeAttempts, 2);
+  assert.equal(a.requests.filter(request => request.url === '/push-subscriptions').length, 1);
+  assert.equal(a.state.textContent, 'Aktif');
+});
+
+test('persistent push service failure leaves the device inactive with guidance', async () => {
+  const a = app({android:true, existingSubscription:false, serviceFailures:2});
+  await settle();
+  const activation = a.toggle.click();
+  await settle();
+  a.runRetryTimer();
+  await activation;
+  assert.equal(a.subscribeAttempts, 2);
+  assert.equal(a.requests.length, 0);
+  assert.equal(a.state.textContent, 'Nonaktif');
+  assert.equal(a.toggle.textContent, 'Aktifkan');
+  assert.match(a.status.textContent, /Coba koneksi lain/);
 });
 
 test('server failure preserves inactive status', async () => {

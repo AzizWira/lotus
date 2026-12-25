@@ -59,6 +59,7 @@
             <li><strong>Chrome atau Edge.</strong> Klik Aktifkan, lalu pilih Izinkan saat diminta browser.</li>
             <li><strong>iPhone atau iPad (iOS/iPadOS 16.4+).</strong> Di Safari, pilih Bagikan lalu Tambahkan ke Layar Utama. Buka dari ikon aplikasi, lalu aktifkan notifikasi.</li>
             <li><strong>Izin diblokir.</strong> Ubah izin Notifikasi di pengaturan situs browser, lalu kembali ke halaman ini.</li>
+            <li><strong>Chrome Android gagal mendaftarkan perangkat.</strong> Buka situs di tab Chrome biasa. Cek izin notifikasi Chrome di pengaturan Android, lalu coba aktifkan lagi lewat Wi-Fi atau data seluler.</li>
         </ul>
         <p class="small muted" data-push-test-result aria-live="polite"></p>
         <div class="dialog-actions">
