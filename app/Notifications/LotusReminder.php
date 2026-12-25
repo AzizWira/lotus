@@ -31,7 +31,7 @@ class LotusReminder extends Notification implements ShouldQueue
             default => 'Ada pembaruan pada pesananmu.',
         };
 
-        return ['title' => 'Pengingat LOTUS GO', 'message' => $message, 'invoice_id' => $this->invoice->id, 'reminder_key' => $this->kind.'-'.$this->months];
+        return ['title' => 'Pengingat Jajanan Lotus', 'message' => $message, 'invoice_id' => $this->invoice->id, 'reminder_key' => $this->kind.'-'.$this->months];
     }
 
     public function toMail(object $notifiable): BrandedNotificationMail

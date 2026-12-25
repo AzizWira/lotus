@@ -48,7 +48,7 @@ class PwaInstallAndPushTest extends TestCase
     {
         $user=$this->user();$this->device($user);$this->device($this->user());
         $this->actingAs($user)->postJson('/push-test')->assertOk()->assertJsonPath('message',fn($message)=>str_contains($message,'antrean pengiriman'));
-        Queue::assertPushed(SendWebPush::class,fn($job)=>$job->userId===$user->id && $job->data['title']==='Kabar dari ENCOER.ID');
+        Queue::assertPushed(SendWebPush::class,fn($job)=>$job->userId===$user->id && $job->data['title']==='Kabar dari Jajanan Lotus');
         $this->postJson('/push-test')->assertOk();
         $this->postJson('/push-test')->assertOk();
         $this->postJson('/push-test')->assertStatus(429);

@@ -3,7 +3,7 @@
 @section('content')
 <div class="auth-wrap">
     <div class="auth-card">
-        <span class="auth-pill">ENCOER · Verifikasi Email</span>
+        <span class="auth-pill">Jajanan Lotus · Verifikasi Email</span>
         <div class="eyebrow">SATU LANGKAH LAGI</div>
         <h1>Verifikasi emailmu</h1>
         <p class="muted">Kami sudah mengirim link verifikasi ke <strong>{{ auth()->user()->email }}</strong>. Buka link tersebut sebelum melanjutkan checkout dan dashboard.</p>

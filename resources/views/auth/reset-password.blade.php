@@ -3,7 +3,7 @@
 @section('content')
 <div class="auth-wrap">
     <div class="auth-card">
-        <span class="auth-pill">ENCOER · Reset Password</span>
+        <span class="auth-pill">Jajanan Lotus · Reset Password</span>
         <h1>Buat password baru</h1>
         <p class="muted">Password baru hanya akan diterapkan ke akun yang menerima link reset ini.</p>
 

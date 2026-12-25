@@ -89,7 +89,7 @@ class DemoSeederTest extends TestCase
         $this->get(route('owner.lotus.payment-two'))->assertOk();
         $this->get(route('owner.payments.show', $payment))->assertOk();
         $this->get(route('owner.orders.show', $invoice->groupedOrders->first()))->assertOk();
-        $this->get(route('owner.recap'))->assertOk()->assertDownload('STATUS BARANG LOTUS.xlsx');
+        $this->get(route('owner.recap'))->assertOk()->assertDownload('STATUS BARANG JAJANAN LOTUS.xlsx');
 
         $this->assertTrue(User::where('role', 'owner')->where('active', true)->exists());
     }

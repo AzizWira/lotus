@@ -14,8 +14,8 @@ class NotificationController extends Controller {
          return response()->json(['message'=>'Aktifkan notifikasi pada perangkatmu terlebih dahulu.'],422);
      }
      \App\Jobs\SendWebPush::dispatch($request->user()->id,[
-         'title'=>'Kabar dari ENCOER.ID',
-         'message'=>'Notifikasi percobaan untuk akunmu. Jika pesan ini muncul, perangkatmu sudah menerima push dari ENCOER.ID.',
+         'title'=>'Kabar dari Jajanan Lotus',
+         'message'=>'Notifikasi percobaan untuk akunmu. Jika pesan ini muncul, perangkatmu sudah menerima push dari Jajanan Lotus.',
      ]);
      return response()->json(['message'=>'Notifikasi percobaan masuk antrean pengiriman ke perangkat akunmu. Periksa pusat notifikasi HP; pastikan queue worker berjalan.']);
  }

@@ -1,8 +1,8 @@
 @extends('layouts.app')
-@section('title','Galeri Proof - LOTUS GO')
+@section('title','Galeri Proof - Jajanan Lotus')
 @section('content')
 <section class="container encoer-section bottom-section">
-    <div class="section-head"><div><div class="overline">LOTUS GO</div><h2>Galeri Proof</h2><p>Dokumentasi pembelian dan perjalanan barang.</p></div></div>
+    <div class="section-head"><div><div class="overline">Jajanan Lotus</div><h2>Galeri Proof</h2><p>Dokumentasi pembelian dan perjalanan barang.</p></div></div>
     <div class="actions">@foreach(\App\Support\Lotus::PROOF_STAGES as $key=>$label)<a class="btn {{ $stage===$key ? 'btn-primary' : 'btn-soft' }}" href="{{ route('lotus.proof',['stage'=>$key]) }}">{{ $label }}</a>@endforeach</div>
     <div class="grid grid-3" style="margin-top:20px">
         @forelse($proofs as $proof)

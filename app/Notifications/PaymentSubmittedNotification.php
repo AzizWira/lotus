@@ -22,7 +22,7 @@ class PaymentSubmittedNotification extends Notification implements ShouldQueue
     public function toMail(object $notifiable): BrandedNotificationMail
     {
         return (new BrandedNotificationMail(
-            subjectLine: 'Bukti pembayaran baru — ENCOER.ID',
+            subjectLine: 'Bukti pembayaran baru — Jajanan Lotus',
             recipientName: $notifiable->name,
             headline: 'Ada bukti pembayaran baru',
             lines: [

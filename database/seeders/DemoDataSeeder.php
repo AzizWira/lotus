@@ -35,7 +35,7 @@ class DemoDataSeeder extends Seeder
             throw new \RuntimeException('DEMO_PASSWORD minimal 12 karakter jika SEED_DEMO_DATA=true.');
         }
 
-        $admin = $this->user('admin.demo@example.com', 'Admin Demo ENCOER', 'customer', $password, 'admin.demo', '081234560010', null, 'whatsapp', true);
+        $admin = $this->user('admin.demo@example.com', 'Admin Demo Jajanan Lotus', 'customer', $password, 'admin.demo', '081234560010', null, 'whatsapp', true);
         $naya = $this->user('demo.naya@example.com', 'Naya Demo', 'customer', $password, 'naya.demo', '081234560001', null, 'whatsapp');
         $raka = $this->user('demo.raka@example.com', 'Raka Demo', 'customer', $password, 'raka.demo', null, 'raka_demo_line', 'line');
         $sari = $this->user('demo.sari@example.com', 'Sari Demo', 'customer', $password, 'sari.demo', '081234560003', 'sari_demo_line', 'whatsapp');
@@ -45,21 +45,21 @@ class DemoDataSeeder extends Seeder
         $ch = Country::where('code', 'CH')->firstOrFail();
         $ph = Country::where('code', 'PH')->firstOrFail();
 
-        $gbu = GoGroup::where('name', 'ENCOER')->firstOrFail();
-        $krjastip = GoGroup::where('name', 'ENCOER GLOBAL')->firstOrFail();
+        $gbu = GoGroup::where('name', 'Jajanan Lotus')->firstOrFail();
+        $krjastip = GoGroup::where('name', 'Jajanan Lotus Global')->firstOrFail();
 
 
         $demoBankA = BankAccount::updateOrCreate(
             ['account_number' => '1234567890'],
-            ['bank_name' => 'BCA Demo', 'account_name' => 'ENCOER Demo', 'instructions' => 'DEMO SAJA. Jangan transfer uang ke rekening ini.', 'active' => true]
+            ['bank_name' => 'BCA Demo', 'account_name' => 'Jajanan Lotus Demo', 'instructions' => 'DEMO SAJA. Jangan transfer uang ke rekening ini.', 'active' => true]
         );
         $demoBankB = BankAccount::updateOrCreate(
             ['account_number' => '9876543210'],
-            ['bank_name' => 'Mandiri Demo', 'account_name' => 'ENCOER Demo', 'instructions' => 'DEMO SAJA. Jangan transfer uang ke rekening ini.', 'active' => true]
+            ['bank_name' => 'Mandiri Demo', 'account_name' => 'Jajanan Lotus Demo', 'instructions' => 'DEMO SAJA. Jangan transfer uang ke rekening ini.', 'active' => true]
         );
         BankAccount::updateOrCreate(
             ['account_number' => '111122223333'],
-            ['bank_name' => 'BNI Demo Nonaktif', 'account_name' => 'ENCOER Demo', 'instructions' => 'Contoh rekening nonaktif.', 'active' => false]
+            ['bank_name' => 'BNI Demo Nonaktif', 'account_name' => 'Jajanan Lotus Demo', 'instructions' => 'Contoh rekening nonaktif.', 'active' => false]
         );
 
         StatusDefinition::updateOrCreate(
@@ -459,7 +459,7 @@ class DemoDataSeeder extends Seeder
                 'country_id' => $ph->id,
                 'warehouse_id' => $phWh1->id,
                 'name' => 'Magazine Philippines Batch',
-                'description' => 'Contoh Batch Filipina yang sudah tiba di GBU/ENCOER GLOBAL.',
+                'description' => 'Contoh Batch Filipina yang sudah tiba di WAREHOUSE JAJANAN LOTUS.',
                 'status' => 'arrived_gbu',
                 'tracking_number' => 'DEMO-PH-260920-001',
                 'arrived_gbu_at' => now()->subDays(8),
@@ -475,7 +475,7 @@ class DemoDataSeeder extends Seeder
                 'status' => 'arrived_gbu',
                 'currency_code' => 'PHP',
                 'arrived_gbu_at' => now()->subDays(8),
-                'notes' => 'Contoh barang yang sudah sampai GBU/ENCOER GLOBAL.',
+                'notes' => 'Contoh barang yang sudah sampai WAREHOUSE JAJANAN LOTUS.',
             ]
         );
         OrderItem::updateOrCreate(

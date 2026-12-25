@@ -3,7 +3,7 @@
 @section('content')
 <div class="auth-wrap">
     <div class="auth-card">
-        <span class="auth-pill">ENCOER · Bantuan Akun</span>
+        <span class="auth-pill">Jajanan Lotus · Bantuan Akun</span>
         <h1>Lupa password?</h1>
         <p class="muted">Masukkan email akunmu. Kalau cocok, link untuk membuat password baru akan dikirim ke email tersebut.</p>
         <form method="post" action="{{ route('password.email') }}">

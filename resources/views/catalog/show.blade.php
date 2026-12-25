@@ -1,5 +1,5 @@
 @extends('layouts.app')
-@section('title', $product->name . ' — ENCOER.ID')
+@section('title', $product->name . ' — Jajanan Lotus')
 
 @section('content')
 <section class="section">

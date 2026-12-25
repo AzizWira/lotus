@@ -8,7 +8,7 @@ use Illuminate\Support\Facades\Schema;
 class OrderStatusService
 {
     public const FALLBACK_STATUSES=['ordered','arrived_wh','otw_indo','arrived_indo','arrived_gbu','send_to_customer','completed','unclaimed'];
-    public const FALLBACK_LABELS=['ordered'=>'Ordered','arrived_wh'=>'Arrived WH','otw_indo'=>'OTW Indo','arrived_indo'=>'Arrived Indo','arrived_gbu'=>'Tiba di warehouse ENCOER','send_to_customer'=>'Send to Customer','completed'=>'Selesai','unclaimed'=>'Unclaimed','cancelled'=>'Dibatalkan','refund'=>'Refund','up_tax'=>'Up Tax'];
+    public const FALLBACK_LABELS=['ordered'=>'Ordered','arrived_wh'=>'Arrived WH','otw_indo'=>'OTW Indo','arrived_indo'=>'Arrived Indo','arrived_gbu'=>'Tiba di warehouse Jajanan Lotus','send_to_customer'=>'Send to Customer','completed'=>'Selesai','unclaimed'=>'Unclaimed','cancelled'=>'Dibatalkan','refund'=>'Refund','up_tax'=>'Up Tax'];
 
     public static function statuses(): array
     {

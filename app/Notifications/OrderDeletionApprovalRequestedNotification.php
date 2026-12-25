@@ -17,7 +17,7 @@ class OrderDeletionApprovalRequestedNotification extends Notification implements
     {
         $s=(array)$this->deletionRequest->snapshot;
         return (new BrandedNotificationMail(
-            subjectLine:'Persetujuan penghapusan order — ENCOER.ID',
+            subjectLine:'Persetujuan penghapusan order — Jajanan Lotus',
             recipientName:$notifiable->name,
             headline:'Persetujuan penghapusan order',
             lines:[

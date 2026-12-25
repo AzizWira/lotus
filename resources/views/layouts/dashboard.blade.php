@@ -8,8 +8,7 @@
     <aside class="sidebar">
         <div class="side-brand">
             <div class="brand-copy">
-                <span class="brand-short">ENCOER</span>
-                <span class="brand-sub">ENCOER.ID</span>
+                <span class="brand-short">Jajanan Lotus</span>
             </div>
         </div>
 
@@ -28,7 +27,7 @@
                     <a class="{{ request()->routeIs('owner.invoices.*') ? 'active' : '' }}" href="{{ route('owner.invoices.index') }}">Tagihan</a>
                     <a class="{{ request()->routeIs('owner.payments.*') ? 'active' : '' }}" href="{{ route('owner.payments.index') }}">Pembayaran</a>
                     <a class="{{ request()->routeIs('owner.rate.*') ? 'active' : '' }}" href="{{ route('owner.rate.index') }}">Rate</a>
-                    <a href="{{ route('owner.lotus.content') }}">Konten dan QRIS Lotus</a>
+                    <a href="{{ route('owner.lotus.content') }}">Konten dan QRIS Jajanan Lotus</a>
                     <a href="{{ route('owner.lotus.payment-two') }}">Buat Payment 2</a>
                     <a class="{{ request()->routeIs('owner.data.*') || request()->routeIs('owner.master.*') ? 'active' : '' }}" href="{{ route('owner.data.index') }}">Data Master</a>
                     <a class="{{ request()->routeIs('owner.admins.*') ? 'active' : '' }}" href="{{ route('owner.admins.index') }}">Admin</a>

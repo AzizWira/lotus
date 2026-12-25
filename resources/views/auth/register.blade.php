@@ -1,11 +1,11 @@
 @extends('layouts.app')
-@section('title','Daftar — ENCOER.ID')
+@section('title','Daftar — Jajanan Lotus')
 @section('content')
 <div class="auth-wrap">
     <div class="auth-card">
-        <span class="auth-pill">ENCOER · ENCOER.ID</span>
+        <span class="auth-pill">Jajanan Lotus</span>
         <h1>Buat akun</h1>
-        <p class="muted">Satu akun untuk semua order, tagihan, pembayaran, dan tracking di ENCOER.ID.</p>
+        <p class="muted">Satu akun untuk semua order, tagihan, pembayaran, dan tracking di Jajanan Lotus.</p>
 
         <a class="google-btn" href="{{ route('google.redirect') }}">@include('partials.google-icon') Daftar dengan Google</a>
 

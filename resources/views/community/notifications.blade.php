@@ -1,5 +1,5 @@
 @extends('layouts.app')
-@section('title','Notifikasi - ENCOER.ID')
+@section('title','Notifikasi - Jajanan Lotus')
 
 @section('content')
 <section class="container notification-page">
@@ -34,7 +34,7 @@
         @forelse($notifications as $notification)
             <article class="notification-item {{ $notification->read_at ? '' : 'unread' }}">
                 <div class="notification-item-heading">
-                    <strong>{{ $notification->data['title'] ?? 'Pembaruan ENCOER.ID' }}</strong>
+                    <strong>{{ $notification->data['title'] ?? 'Pembaruan Jajanan Lotus' }}</strong>
                     <time datetime="{{ $notification->created_at->toIso8601String() }}">{{ $notification->created_at->diffForHumans() }}</time>
                 </div>
                 <p>{{ $notification->data['message'] ?? $notification->data['label'] ?? 'Ada pembaruan untuk akunmu.' }}</p>

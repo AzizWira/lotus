@@ -24,7 +24,7 @@ TEXT,
         'refund' => <<<'TEXT'
 Pembatalan dan refund ditangani oleh owner setelah berkomunikasi dengan customer. Pembatalan dapat berlaku hanya untuk barang tertentu sehingga barang lain tetap diproses.
 
-Jika stok tidak tersedia, nilai barang yang terdampak dikembalikan penuh dengan target maksimal 24 jam. Jika produksi dibatalkan seller, refund diproses maksimal 24 jam sejak dana diterima LOTUS GO. Nominalnya mengikuti jumlah yang dikembalikan seller.
+Jika stok tidak tersedia, nilai barang yang terdampak dikembalikan penuh dengan target maksimal 24 jam. Jika produksi dibatalkan seller, refund diproses maksimal 24 jam sejak dana diterima Jajanan Lotus. Nominalnya mengikuti jumlah yang dikembalikan seller.
 
 Refund dilakukan secara manual. Status barang dan catatan refund dapat dilihat pada detail pesanan.
 TEXT,

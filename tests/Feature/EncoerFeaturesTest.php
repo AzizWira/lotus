@@ -32,7 +32,7 @@ class EncoerFeaturesTest extends TestCase
     public function test_public_pages_and_pwa_assets_are_available(): void
     {
         AdminContact::create(['name'=>'Tim Korea','specialty'=>'Korea Selatan','active'=>true]);
-        foreach (['/','/team','/testimonials'] as $url) $this->get($url)->assertOk()->assertSee('ENCOER');
+        foreach (['/','/team','/testimonials'] as $url) $this->get($url)->assertOk()->assertSee('Jajanan Lotus');
         $this->get('/team')->assertSee('Tim Korea');
         $this->assertFileExists(public_path('sw.js'));
         $this->assertFileExists(public_path('images/app-192.png'));

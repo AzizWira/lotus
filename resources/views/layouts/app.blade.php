@@ -10,7 +10,7 @@
 
     <meta name="csrf-token" content="{{ csrf_token() }}">
 
-    <title>@yield('title','ENCOER.ID')</title>
+    <title>@yield('title','Jajanan Lotus')</title>
 
     @php
 
@@ -24,7 +24,7 @@
 
 <link rel="stylesheet" href="{{ asset('css/encoer.css') }}?v={{ filemtime(public_path('css/encoer.css')) }}">
 
-<link rel="manifest" href="/manifest.webmanifest"><meta name="theme-color" content="#b194ce"><link rel="apple-touch-icon" href="/images/app-192.png">
+<link rel="icon" type="image/png" href="/images/app-192.png?v=lotus"><link rel="manifest" href="/manifest.webmanifest?v=lotus"><meta name="theme-color" content="#b194ce"><link rel="apple-touch-icon" href="/images/app-192.png?v=lotus">
 
 </head>
 
@@ -39,9 +39,9 @@
 
 <header class="topbar">
     <div class="container nav">
-        <a class="brand" href="{{ route('home') }}" aria-label="ENCOER.ID, beranda">
-            <img class="brand-logo" src="{{ asset('images/encoer-logo.png') }}" alt="">
-            <span class="brand-short">ENCOER.ID</span>
+        <a class="brand" href="{{ route('home') }}" aria-label="Jajanan Lotus, beranda">
+            <img class="brand-logo" src="{{ asset('images/jajanan-lotus-logo.png') }}" alt="">
+            <span class="brand-short">Jajanan Lotus</span>
         </a>
 
         <nav id="main-navigation" class="navlinks" data-nav aria-label="Navigasi utama">
@@ -69,7 +69,7 @@
                 </div>
             </details>
             <div class="mobile-policy-links">
-                <span class="mobile-menu-heading">Informasi Lotus</span>
+                <span class="mobile-menu-heading">Informasi Jajanan Lotus</span>
                 @include('partials.lotus-navigation-info')
             </div>
         </nav>
@@ -194,9 +194,9 @@
 
         <div class="brand footer-brand">
 
-            <img class="brand-logo" src="{{ asset('images/encoer-logo.png') }}" alt="ENCOER.ID"><div class="brand-copy">
+            <img class="brand-logo" src="{{ asset('images/jajanan-lotus-logo.png') }}" alt="Jajanan Lotus"><div class="brand-copy">
 
-                <span class="brand-short">ENCOER.ID</span>
+                <span class="brand-short">Jajanan Lotus</span>
 
                 <span class="brand-sub">a little closer to your wishlist</span>
 

@@ -15,7 +15,7 @@ class OrderDeletedNotification extends Notification implements ShouldQueue
     public function toMail(object $notifiable): BrandedNotificationMail
     {
         return (new BrandedNotificationMail(
-            subjectLine:'Order dihapus — ENCOER.ID',
+            subjectLine:'Order dihapus — Jajanan Lotus',
             recipientName:$notifiable->name,
             headline:'Order telah dihapus',
             lines:[

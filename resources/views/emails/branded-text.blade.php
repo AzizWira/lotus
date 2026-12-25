@@ -1,4 +1,4 @@
-ENCOER.ID — {!! $category !!}
+Jajanan Lotus — {!! $category !!}
 {!! $headline !!}
 
 Halo {!! $recipientName !!},
@@ -20,8 +20,8 @@ Halo {!! $recipientName !!},
 @endif
 
 Dari wishlist, jadi milikmu.
-Tim ENCOER.ID
+Tim Jajanan Lotus
 
-Email otomatis dari ENCOER.ID.
+Email otomatis dari Jajanan Lotus.
 Bantuan: {!! url('/team') !!}
 Jangan bagikan kata sandi atau tautan keamanan akunmu.

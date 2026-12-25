@@ -10,7 +10,7 @@ class VerifyEmailNotification extends VerifyEmail
     public function toMail($notifiable): BrandedNotificationMail
     {
         return (new BrandedNotificationMail(
-            subjectLine: 'Verifikasi email — ENCOER.ID',
+            subjectLine: 'Verifikasi email — Jajanan Lotus',
             recipientName: $notifiable->name,
             headline: 'Verifikasi emailmu',
             lines: [
@@ -19,7 +19,7 @@ class VerifyEmailNotification extends VerifyEmail
             ],
             actionText: 'Verifikasi Email',
             actionUrl: $this->verificationUrl($notifiable),
-            footnote: 'Jika kamu tidak membuat akun ENCOER, abaikan email ini.',
+            footnote: 'Jika kamu tidak membuat akun Jajanan Lotus, abaikan email ini.',
             category: 'Selamat datang',
             accent: 'lavender',
         ))->to($notifiable->email, $notifiable->name);

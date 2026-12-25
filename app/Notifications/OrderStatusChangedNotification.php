@@ -23,7 +23,7 @@ class OrderStatusChangedNotification extends Notification implements ShouldQueue
     public function toMail(object $notifiable): BrandedNotificationMail
     {
         return (new BrandedNotificationMail(
-            subjectLine: 'Status barang diperbarui — ENCOER.ID',
+            subjectLine: 'Status barang diperbarui — Jajanan Lotus',
             recipientName: $notifiable->name,
             headline: 'Status barang diperbarui',
             lines: [

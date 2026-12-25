@@ -50,7 +50,7 @@ class LotusController extends Controller
         if ($oldQr && ($newQr || !empty($data['remove_qris']))) {
             $this->deleteImage($oldQr, 'lotus-qris');
         }
-        return back()->with('success', 'Pengaturan Lotus GO disimpan.');
+        return back()->with('success', 'Pengaturan Jajanan Lotus disimpan.');
     }
 
     public function event(Request $request, ImageStorageService $images, ?LotusEvent $event = null)

@@ -1,11 +1,11 @@
 @extends('layouts.app')
-@section('title','Masuk — ENCOER.ID')
+@section('title','Masuk — Jajanan Lotus')
 @section('content')
 <div class="auth-wrap">
     <div class="auth-card">
-        <span class="auth-pill">ENCOER · ENCOER.ID</span>
+        <span class="auth-pill">Jajanan Lotus</span>
         <div class="logo-pair" style="margin-bottom:18px">
-            <img src="{{ asset('images/encoer-logo.png') }}" alt="ENCOER">
+            <img src="{{ asset('images/jajanan-lotus-logo.png') }}" alt="Jajanan Lotus">
         </div>
         <h1>Masuk ke akun</h1>
         <p class="muted">Cek order, tagihan, pembayaran, dan status barangmu dari satu tempat.</p>

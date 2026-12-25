@@ -1,8 +1,8 @@
 @extends('layouts.app')
-@section('title', $title.' - LOTUS GO')
+@section('title', $title.' - Jajanan Lotus')
 @section('content')
 <section class="container encoer-section bottom-section">
-    <div class="section-head"><div><div class="overline">LOTUS GO</div><h2>{{ $title }}</h2></div></div>
+    <div class="section-head"><div><div class="overline">Jajanan Lotus</div><h2>{{ $title }}</h2></div></div>
     <div class="card lotus-policy">{{ $body }}</div>
 </section>
 @endsection

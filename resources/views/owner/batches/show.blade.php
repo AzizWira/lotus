@@ -44,7 +44,7 @@
         <div class="summary-row"><span>Negara</span><strong>{{ $batch->country->name }}</strong></div>
         <div class="summary-row"><span>Warehouse</span><strong>{{ auth()->user()->isOwner() ? ($batch->warehouse?->code ?: '-') : 'Internal' }}</strong></div>
         <div class="summary-row"><span>Tracking publik</span><strong>{{ $batch->shipment?->visible_publicly ? 'Aktif' : 'Tidak aktif' }}</strong></div>
-        <div class="summary-row"><span>Tiba di warehouse ENCOER</span><strong>{{ $batch->arrived_gbu_at?->translatedFormat('d F Y, H.i') ?: '-' }}</strong></div>
+        <div class="summary-row"><span>Tiba di warehouse Jajanan Lotus</span><strong>{{ $batch->arrived_gbu_at?->translatedFormat('d F Y, H.i') ?: '-' }}</strong></div>
     </div>
 </div>
 

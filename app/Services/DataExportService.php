@@ -191,16 +191,16 @@ class DataExportService
             $run->error_message,
         ])->all());
 
-        return $this->saveWorkbook($book, 'ENCOER-GO-' . Str::slug($group->name) . '-' . now()->format('Ymd-His') . '.xlsx');
+        return $this->saveWorkbook($book, 'JAJANAN-LOTUS-GO-' . Str::slug($group->name) . '-' . now()->format('Ymd-His') . '.xlsx');
     }
 
     public function exportFull(): array
     {
-        $book = $this->newWorkbook('Backup Lengkap ENCOER');
+        $book = $this->newWorkbook('Backup Jajanan Lotus');
         $this->removeDefaultSheet($book);
 
         $this->writeKeyValueSheet($book, 'RINGKASAN', [
-            ['Backup', 'ENCOER.ID'],
+            ['Backup', 'Jajanan Lotus'],
             ['Diexport', now()->translatedFormat('d F Y, H.i')],
             ['Customer', User::where('role', 'customer')->count()],
             ['GO', GoGroup::count()],
@@ -245,7 +245,7 @@ class DataExportService
 
         $batches = Batch::with(['goGroup', 'country', 'warehouse'])->orderBy('created_at')->get();
         $this->writeTableSheet($book, 'BATCH', [
-            'KODE', 'NAMA', 'GO', 'NEGARA', 'WAREHOUSE', 'TRACKING', 'STATUS', 'ARRIVED GBU/ENCOER GLOBAL', 'CATATAN',
+            'KODE', 'NAMA', 'GO', 'NEGARA', 'WAREHOUSE', 'TRACKING', 'STATUS', 'ARRIVED WAREHOUSE JAJANAN LOTUS', 'CATATAN',
         ], $batches->map(fn ($b) => [
             $b->code,
             $b->name,
@@ -445,16 +445,16 @@ class DataExportService
             $w->code, $w->country?->name, $w->name, $w->active ? 'Aktif' : 'Nonaktif', $w->notes,
         ])->all());
 
-        return $this->saveWorkbook($book, 'ENCOER-BACKUP-LENGKAP-' . now()->format('Ymd-His') . '.xlsx');
+        return $this->saveWorkbook($book, 'JAJANAN-LOTUS-BACKUP-' . now()->format('Ymd-His') . '.xlsx');
     }
 
     private function newWorkbook(string $title): Spreadsheet
     {
         $book = new Spreadsheet();
         $book->getProperties()
-            ->setCreator('ENCOER')
+            ->setCreator('Jajanan Lotus')
             ->setTitle($title)
-            ->setSubject('Backup data ENCOER.ID');
+            ->setSubject('Backup data Jajanan Lotus');
         return $book;
     }
 
@@ -469,8 +469,8 @@ class DataExportService
     {
         $sheet = $book->createSheet();
         $sheet->setTitle($this->uniqueSheetTitle($book, $name, $sheet));
-        $sheet->setCellValue('A1', 'ENCOER.ID');
-        $sheet->setCellValue('A2', 'ENCOER Data Export');
+        $sheet->setCellValue('A1', 'Jajanan Lotus');
+        $sheet->setCellValue('A2', 'Ekspor data Jajanan Lotus');
         $sheet->mergeCells('A1:B1');
         $sheet->mergeCells('A2:B2');
         $sheet->getStyle('A1:B2')->getFont()->setBold(true)->setColor(new \PhpOffice\PhpSpreadsheet\Style\Color('FFFFFFFF'));

@@ -17,7 +17,7 @@ class ResetPasswordNotification extends ResetPassword
         $minutes = (int) config('auth.passwords.' . config('auth.defaults.passwords') . '.expire');
 
         return (new BrandedNotificationMail(
-            subjectLine: 'Reset password — ENCOER.ID',
+            subjectLine: 'Reset password — Jajanan Lotus',
             recipientName: $notifiable->name,
             headline: 'Buat password baru',
             lines: [

@@ -1,5 +1,5 @@
 @extends('layouts.app')
-@section('title','Kalkulator — ENCOER.ID')
+@section('title','Kalkulator — Jajanan Lotus')
 
 @section('content')
 <section class="section">

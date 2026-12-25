@@ -12,7 +12,7 @@ class LotusDemoSeeder extends Seeder
     public function run(): void
     {
         $event = LotusEvent::updateOrCreate(['name' => 'Lotus Wishlist Festival'], [
-            'description' => 'Koleksi contoh untuk mencoba alur pre-order LOTUS GO.',
+            'description' => 'Koleksi contoh untuk mencoba alur pre-order Jajanan Lotus.',
             'image_path' => LotusArtwork::EVENT,
             'active' => true,
         ]);

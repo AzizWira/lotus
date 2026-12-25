@@ -15,5 +15,5 @@ return [
         'log'=>['transport'=>'log'],
         'array'=>['transport'=>'array'],
     ],
-    'from'=>['address'=>env('MAIL_FROM_ADDRESS','hello@example.com'),'name'=>env('MAIL_FROM_NAME','ENCOER.ID')],
+    'from'=>['address'=>env('MAIL_FROM_ADDRESS','hello@example.com'),'name'=>env('MAIL_FROM_NAME','Jajanan Lotus')],
 ];

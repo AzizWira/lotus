@@ -190,5 +190,5 @@ Route::middleware(['auth','verified','role:owner'])->prefix('owner')->group(func
  Route::delete('/testimonials/{testimonial}',[\App\Http\Controllers\CommunityController::class,'destroyReview'])->name('owner.testimonials.destroy');
  Route::post('/testimonials/{testimonial}/restore',[\App\Http\Controllers\CommunityController::class,'restoreReview'])->withTrashed()->name('owner.testimonials.restore');
  Route::post('/permissions/{staff}',[\App\Http\Controllers\CommunityController::class,'permissions'])->name('owner.permissions');
- Route::get('/recap',function(\App\Services\BatchRecapService $service){$path=\Illuminate\Support\Facades\Cache::lock('batch-recap-write',120)->block(20,fn()=>$service->generate());return response()->download($path,'STATUS BARANG LOTUS.xlsx');})->name('owner.recap');
+ Route::get('/recap',function(\App\Services\BatchRecapService $service){$path=\Illuminate\Support\Facades\Cache::lock('batch-recap-write',120)->block(20,fn()=>$service->generate());return response()->download($path,'STATUS BARANG JAJANAN LOTUS.xlsx');})->name('owner.recap');
 });

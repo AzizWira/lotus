@@ -19,7 +19,7 @@ class BatchRecapService
         foreach ($batches as $batch) {
             $sheet = $book->createSheet();
             $sheet->setTitle(mb_substr(preg_replace('/[\\\\\/\?\*\[\]:]/u', '-', $batch->code), 0, 24).'-'.$batch->id);
-            $sheet->mergeCells('A1:Q1')->setCellValueExplicit('A1', 'LOTUS GO | '.$batch->name, DataType::TYPE_STRING);
+            $sheet->mergeCells('A1:Q1')->setCellValueExplicit('A1', 'Jajanan Lotus | '.$batch->name, DataType::TYPE_STRING);
             $sheet->mergeCells('A2:Q2')->setCellValueExplicit('A2', $batch->country?->name.' | '.$batch->warehouse?->name.' | '.OrderStatusService::label($batch->status), DataType::TYPE_STRING);
             $sheet->setCellValue('A3', 'Nominal tagihan gabungan dihitung sekali. Nomor tagihannya tetap terlihat pada setiap barang terkait.');
             $sheet->mergeCells('A3:Q3');

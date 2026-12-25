@@ -29,7 +29,7 @@ class InvoiceCreatedNotification extends Notification implements ShouldQueue
         }
 
         return (new BrandedNotificationMail(
-            subjectLine: 'Tagihan baru — ENCOER.ID',
+            subjectLine: 'Tagihan baru — Jajanan Lotus',
             recipientName: $notifiable->name,
             headline: $kind,
             lines: $lines,

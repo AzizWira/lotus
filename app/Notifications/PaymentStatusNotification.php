@@ -33,7 +33,7 @@ class PaymentStatusNotification extends Notification implements ShouldQueue
         }
 
         return (new BrandedNotificationMail(
-            subjectLine: $approved ? 'Pembayaran sudah diverifikasi — ENCOER.ID' : 'Bukti pembayaran perlu diperbaiki — ENCOER.ID',
+            subjectLine: $approved ? 'Pembayaran sudah diverifikasi — Jajanan Lotus' : 'Bukti pembayaran perlu diperbaiki — Jajanan Lotus',
             recipientName: $notifiable->name,
             headline: $approved ? 'Pembayaran sudah diverifikasi' : 'Bukti pembayaran perlu diperbaiki',
             lines: $lines,

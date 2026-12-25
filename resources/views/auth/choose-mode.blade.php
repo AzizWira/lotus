@@ -1,10 +1,10 @@
 @extends('layouts.app')
-@section('title', 'Pilih Mode — ENCOER')
+@section('title', 'Pilih Mode — Jajanan Lotus')
 
 @section('content')
 <div class="auth-wrap">
     <div class="auth-card mode-card">
-        <span class="auth-pill">ENCOER · Pilih Mode</span>
+        <span class="auth-pill">Jajanan Lotus · Pilih Mode</span>
         <h1>Mau masuk sebagai apa?</h1>
         <p class="muted">Akunmu punya akses Customer dan Admin. Pilih mode sesuai yang ingin kamu kerjakan sekarang.</p>
 

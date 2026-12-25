@@ -1,5 +1,5 @@
 @extends('layouts.dashboard')
-@section('title','Kontak, testimoni & akses — ENCOER.ID')
+@section('title','Kontak, testimoni & akses — Jajanan Lotus')
 @section('dashboard')
 <div class="page-head"><div><div class="overline">COMMUNITY & TEAM</div><h1>Orang di balik happy mail.</h1><p class="muted">Kelola kontak publik, testimoni pembeli, dan hak akses operasional.</p></div></div>
 <form class="filters" method="get" action="{{ route('owner.community') }}">

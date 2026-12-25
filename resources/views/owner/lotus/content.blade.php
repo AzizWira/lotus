@@ -1,7 +1,7 @@
 @extends('layouts.dashboard')
 @section('title','Konten Lotus')
 @section('dashboard')
-<div class="page-head"><div><div class="eyebrow">LOTUS GO</div><h1>Konten dan metode pembayaran</h1></div></div>
+<div class="page-head"><div><div class="eyebrow">Jajanan Lotus</div><h1>Konten dan metode pembayaran</h1></div></div>
 <form class="card" method="post" action="{{ route('owner.lotus.settings') }}" enctype="multipart/form-data">
     @csrf
     <h3>QRIS, tautan Shopee, dan kebijakan</h3>

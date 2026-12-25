@@ -30,7 +30,7 @@ class Batch extends Model
      * Kode Batch untuk data yang dibuat langsung dari web.
      *
      * Format: COUNTRY-CONTEXT-SEQUENCE
-     * Contoh: KR-ENHYPEN-001, US-ENCOER GLOBAL-002.
+     * Contoh: KR-ENHYPEN-001, US-LOTUS-002.
      * CONTEXT memakai nama GO bila tersedia, lalu nama Batch sebagai fallback.
      * Kode legacy hasil import tetap memakai format legacy dan tidak diubah.
      */
@@ -38,10 +38,10 @@ class Batch extends Model
     {
         $countryCode = strtoupper(trim($countryCode));
         $context = trim((string) $context);
-        $token = Str::upper(Str::slug($context !== '' ? $context : 'ENCOER', '-'));
-        $token = preg_replace('/[^A-Z0-9-]+/', '', $token) ?: 'ENCOER';
+        $token = Str::upper(Str::slug($context !== '' ? $context : 'LOTUS', '-'));
+        $token = preg_replace('/[^A-Z0-9-]+/', '', $token) ?: 'LOTUS';
         $token = trim($token, '-');
-        $token = substr($token, 0, 14) ?: 'ENCOER';
+        $token = substr($token, 0, 14) ?: 'LOTUS';
 
         $prefix = $countryCode . '-' . $token . '-';
 

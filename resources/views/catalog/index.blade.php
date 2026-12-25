@@ -1,5 +1,5 @@
 @extends('layouts.app')
-@section('title','Shop — ENCOER.ID')
+@section('title','Shop — Jajanan Lotus')
 @section('content')
 <section class="section"><div class="container">
 <div class="section-head"><div><div class="eyebrow">SHOP</div><h2>{{ $event?->name ?? "PO & Ready Stock" }}</h2>@if($event?->description)<p>{{ $event->description }}</p>@endif</div></div>

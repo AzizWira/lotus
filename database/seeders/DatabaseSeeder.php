@@ -2,31 +2,14 @@
 
 namespace Database\Seeders;
 
-use App\Models\{BankAccount, Country, GoGroup, ShippingOption, User, Warehouse};
+use App\Models\{BankAccount, Country, GoGroup, ShippingOption, Warehouse};
 use Illuminate\Database\Seeder;
 
 class DatabaseSeeder extends Seeder
 {
     public function run(): void
     {
-        $ownerEmail = env('OWNER_EMAIL');
-        $ownerPassword = env('OWNER_PASSWORD');
-
-        if (!$ownerEmail || !$ownerPassword || strlen($ownerPassword) < 12) {
-            throw new \RuntimeException('Isi OWNER_EMAIL dan OWNER_PASSWORD minimal 12 karakter sebelum seed.');
-        }
-
-        User::updateOrCreate(
-            ['email' => strtolower($ownerEmail)],
-            [
-                'name' => env('OWNER_NAME', 'Owner ENCOER.ID'),
-                'password' => $ownerPassword,
-                'role' => 'owner',
-                'admin_enabled' => false,
-                'active' => true,
-                'email_verified_at' => now(),
-            ]
-        );
+        $this->call(OwnerSeeder::class);
 
         $countries = [
             ['KR', 'Korea Selatan', 'KRW', '₩', 12, 25000, [3000, 5000, 12000]],
@@ -112,14 +95,14 @@ class DatabaseSeeder extends Seeder
             );
         }
 
-        GoGroup::updateOrCreate(['name' => 'ENCOER'], ['status' => 'active', 'notes' => 'GO utama ENCOER']);
-        GoGroup::updateOrCreate(['name' => 'ENCOER GLOBAL'], ['status' => 'active', 'notes' => 'GO utama ENCOER GLOBAL']);
+        GoGroup::updateOrCreate(['name' => 'Jajanan Lotus'], ['status' => 'active', 'notes' => 'GO utama Jajanan Lotus']);
+        GoGroup::updateOrCreate(['name' => 'Jajanan Lotus Global'], ['status' => 'active', 'notes' => 'GO utama Jajanan Lotus Global']);
 
         BankAccount::updateOrCreate(
             ['account_number' => '0000000000'],
             [
                 'bank_name' => 'Atur rekening',
-                'account_name' => 'ENCOER.ID',
+                'account_name' => 'Jajanan Lotus',
                 'instructions' => 'Data placeholder. Ganti dan aktifkan rekening asli dari dashboard Owner sebelum menerima pembayaran.',
                 'active' => false,
             ]

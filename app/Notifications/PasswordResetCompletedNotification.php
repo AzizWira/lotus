@@ -19,15 +19,15 @@ class PasswordResetCompletedNotification extends Notification implements ShouldQ
     public function toMail(object $notifiable): BrandedNotificationMail
     {
         return (new BrandedNotificationMail(
-            subjectLine: 'Password berhasil diubah — ENCOER.ID',
+            subjectLine: 'Password berhasil diubah — Jajanan Lotus',
             recipientName: $notifiable->name,
             headline: 'Password berhasil diubah',
             lines: [
-                'Password akun ENCOER kamu sudah berhasil diperbarui.',
+                'Password akun Jajanan Lotus kamu sudah berhasil diperbarui.',
             ],
-            actionText: 'Masuk ke ENCOER',
+            actionText: 'Masuk ke Jajanan Lotus',
             actionUrl: route('login'),
-            footnote: 'Jika bukan kamu yang melakukan perubahan ini, segera hubungi pengelola ENCOER.ID.',
+            footnote: 'Jika bukan kamu yang melakukan perubahan ini, segera hubungi pengelola Jajanan Lotus.',
             category: 'Keamanan akun',
             accent: 'sage',
         ))->to($notifiable->email, $notifiable->name);

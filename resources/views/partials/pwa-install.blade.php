@@ -1,8 +1,8 @@
 <aside class="install-invite" data-install-banner data-install-auto="{{ request()->routeIs('home','catalog.*') ? '1' : '0' }}" hidden aria-labelledby="install-invite-title">
-    <img src="{{ asset('images/encoer-logo.png') }}" width="70" height="70" alt="">
+    <img src="{{ asset('images/jajanan-lotus-logo.png') }}" width="70" height="70" alt="">
     <div class="install-invite-copy">
         <strong id="install-invite-title">Wishlist-mu, satu ketukan saja.</strong>
-        <p>Pasang ENCOER.ID di layar utama untuk akses pesanan dan kabar paket lebih cepat.</p>
+        <p>Pasang Jajanan Lotus di layar utama untuk akses pesanan dan kabar paket lebih cepat.</p>
         <div class="actions">
             <button type="button" class="btn btn-primary btn-sm" data-install><x-encoer-icon name="download"/> Pasang aplikasi</button>
             <button type="button" class="install-later" data-dismiss-install>Nanti saja</button>
@@ -11,7 +11,7 @@
 </aside>
 <dialog class="dialog install-dialog" id="install-dialog" aria-labelledby="install-dialog-title">
     <div class="dialog-body">
-        <img class="install-dialog-logo" src="{{ asset('images/encoer-logo.png') }}" width="90" height="90" alt="ENCOER.ID">
+        <img class="install-dialog-logo" src="{{ asset('images/jajanan-lotus-logo.png') }}" width="90" height="90" alt="Jajanan Lotus">
         <div class="overline">YOUR WISHLIST, A LITTLE CLOSER</div>
         <h2 id="install-dialog-title">Pasang di layar utamamu.</h2>
         <p class="muted" data-install-help></p>

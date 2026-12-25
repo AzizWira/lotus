@@ -22,7 +22,7 @@ class InvoiceDeadlineNotification extends Notification implements ShouldQueue
     public function toMail(object $notifiable): BrandedNotificationMail
     {
         return (new BrandedNotificationMail(
-            subjectLine: 'Tagihan melewati deadline — ENCOER.ID',
+            subjectLine: 'Tagihan melewati deadline — Jajanan Lotus',
             recipientName: $notifiable->name,
             headline: 'Tagihan melewati deadline',
             lines: [

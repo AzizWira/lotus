@@ -34,8 +34,8 @@
             <table role="presentation" width="100%" cellspacing="0" cellpadding="0" border="0">
                 <tr><td class="header-pad" style="padding:26px 32px;background-color:#f1e9f6;border-radius:20px 20px 0 0;border-bottom:1px solid #e6d8ee;" bgcolor="#f1e9f6">
                     <table role="presentation" width="100%" cellspacing="0" cellpadding="0" border="0"><tr>
-                        <td width="91" valign="middle"><img src="{{ $logoCid }}" width="76" height="76" alt="ENCOER.ID" style="display:block;width:76px;height:76px;"></td>
-                        <td valign="middle"><p style="margin:0;font-family:Georgia,'Times New Roman',serif;font-size:26px;font-weight:bold;line-height:32px;letter-spacing:-1px;color:#624333;">ENCOER.ID</p><p style="margin:5px 0 0;font-size:11px;line-height:18px;color:#917b9b;">a little closer to your wishlist</p></td>
+                        <td width="91" valign="middle"><img src="{{ $logoCid }}" width="76" height="76" alt="Jajanan Lotus" style="display:block;width:76px;height:76px;"></td>
+                        <td valign="middle"><p style="margin:0;font-family:Georgia,'Times New Roman',serif;font-size:26px;font-weight:bold;line-height:32px;letter-spacing:-1px;color:#624333;">Jajanan Lotus</p><p style="margin:5px 0 0;font-size:11px;line-height:18px;color:#917b9b;">a little closer to your wishlist</p></td>
                     </tr></table>
                 </td></tr>
                 <tr><td class="content-pad" style="padding:34px 34px 30px;">
@@ -61,7 +61,7 @@
                         <table role="presentation" width="100%" cellspacing="0" cellpadding="0" border="0" style="margin-top:24px;border:1px solid #eedfbd;border-radius:9px;background-color:#fff7e6;" bgcolor="#fff7e6"><tr><td style="padding:14px 16px;font-size:12px;line-height:21px;color:#92754b;">{{ $footnote }}</td></tr></table>
                     @endif
                     <p style="margin:28px 0 0;font-family:Georgia,'Times New Roman',serif;font-style:italic;font-size:17px;line-height:25px;color:#a080b4;">Dari wishlist, jadi milikmu.</p>
-                    <p style="margin:5px 0 0;font-size:12px;line-height:20px;color:#9a877e;">Dengan perhatian kecil, tim ENCOER.ID</p>
+                    <p style="margin:5px 0 0;font-size:12px;line-height:20px;color:#9a877e;">Dengan perhatian kecil, tim Jajanan Lotus</p>
                 </td></tr>
                 @if($actionText && $actionUrl)
                 <tr><td class="content-pad" style="padding:20px 34px;background-color:#fbf7f1;border-top:1px solid #eee4da;" bgcolor="#fbf7f1">
@@ -71,7 +71,7 @@
                 @endif
             </table>
         </td></tr>
-        <tr><td align="center" style="padding:24px 18px 0;font-size:10px;line-height:19px;color:#aa978e;">Email otomatis dari ENCOER.ID.<br>Butuh bantuan? Hubungi tim melalui <a href="{{ url('/team') }}" style="color:#9473aa;text-decoration:underline;">halaman Tim admin</a>.<br><span style="color:#b6a59c;">Jangan bagikan kata sandi atau tautan keamanan akunmu.</span></td></tr>
+        <tr><td align="center" style="padding:24px 18px 0;font-size:10px;line-height:19px;color:#aa978e;">Email otomatis dari Jajanan Lotus.<br>Butuh bantuan? Hubungi tim melalui <a href="{{ url('/team') }}" style="color:#9473aa;text-decoration:underline;">halaman Tim admin</a>.<br><span style="color:#b6a59c;">Jangan bagikan kata sandi atau tautan keamanan akunmu.</span></td></tr>
     </table>
     <!--[if mso]></td></tr></table><![endif]-->
 </td></tr></table>

@@ -22,11 +22,11 @@ class UnclaimedOwnerNotification extends Notification implements ShouldQueue
     public function toMail(object $notifiable): BrandedNotificationMail
     {
         return (new BrandedNotificationMail(
-            subjectLine: 'Barang masuk Unclaimed — ENCOER.ID',
+            subjectLine: 'Barang masuk Unclaimed — Jajanan Lotus',
             recipientName: $notifiable->name,
             headline: 'Barang masuk status Unclaimed',
             lines: [
-                $this->order->order_number . ' sudah melewati 3 bulan sejak Tiba di warehouse ENCOER dan ditandai Unclaimed.',
+                $this->order->order_number . ' sudah melewati 3 bulan sejak Tiba di warehouse Jajanan Lotus dan ditandai Unclaimed.',
             ],
             actionText: 'Periksa Order',
             actionUrl: route('owner.orders.show', $this->order),

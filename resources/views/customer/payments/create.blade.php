@@ -12,7 +12,7 @@
 <div class="field"><label>Metode</label><select class="select" name="method" id="lotus-method"><option value="bank">Transfer bank</option><option value="qris" @selected(old('method')==='qris')>QRIS</option></select></div>
 <details class="card" id="lotus-qr" @if(old('method')==='qris') open @endif>
     <summary>Pindai QRIS</summary>
-    <img class="lotus-payment-qr" src="{{ asset('storage/'.$qris) }}" alt="QRIS LOTUS GO">
+    <img class="lotus-payment-qr" src="{{ asset('storage/'.$qris) }}" alt="QRIS Jajanan Lotus">
     <p>Biaya admin 0,3% atas seluruh nominal transaksi di atas Rp500.000.</p>
     <label class="invoice-check"><input id="lotus-split" type="checkbox" name="qris_split" value="1" @checked(old('qris_split'))> Saya pecah pembayaran menjadi transaksi masing-masing maksimal Rp500.000</label>
     <p><strong id="lotus-qris-total">Total QRIS: Rp{{ number_format($total + \App\Support\Lotus::qrisFee($total),0,',','.') }}</strong></p>

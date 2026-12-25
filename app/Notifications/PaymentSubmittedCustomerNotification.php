@@ -22,7 +22,7 @@ class PaymentSubmittedCustomerNotification extends Notification implements Shoul
     public function toMail(object $notifiable): BrandedNotificationMail
     {
         return (new BrandedNotificationMail(
-            subjectLine: 'Bukti pembayaran diterima — ENCOER.ID',
+            subjectLine: 'Bukti pembayaran diterima — Jajanan Lotus',
             recipientName: $notifiable->name,
             headline: 'Bukti pembayaran sudah diterima',
             lines: [

@@ -43,14 +43,14 @@
     let message;
     let steps;
     if (!secure) {
-      message = 'Instalasi dan notifikasi membutuhkan koneksi aman. Buka alamat HTTPS resmi ENCOER.ID.';
+      message = 'Instalasi dan notifikasi membutuhkan koneksi aman. Buka alamat HTTPS resmi Jajanan Lotus.';
       steps = ['Gunakan alamat situs yang diawali https://.', 'Buka kembali menu Pasang aplikasi setelah halaman terhubung dengan aman.'];
     } else if (isEmbedded) {
       message = 'Browser di dalam aplikasi ini belum menawarkan instalasi.';
-      steps = ['Buka menu aplikasi lalu pilih Buka di browser.', 'Gunakan Safari di iPhone atau Chrome di Android.', 'Pilih Pasang aplikasi lagi dari halaman ENCOER.ID.'];
+      steps = ['Buka menu aplikasi lalu pilih Buka di browser.', 'Gunakan Safari di iPhone atau Chrome di Android.', 'Pilih Pasang aplikasi lagi dari halaman Jajanan Lotus.'];
     } else if (isIOS) {
       message = 'Di iPhone dan iPad, pemasangan dilakukan melalui menu Safari.';
-      steps = ['Buka situs ini di Safari.', 'Pilih Bagikan, lalu Tambahkan ke Layar Utama.', 'Pilih Tambah, kemudian buka ENCOER.ID dari ikon di layar utama.'];
+      steps = ['Buka situs ini di Safari.', 'Pilih Bagikan, lalu Tambahkan ke Layar Utama.', 'Pilih Tambah, kemudian buka Jajanan Lotus dari ikon di layar utama.'];
     } else if (/Android/.test(navigator.userAgent)) {
       message = 'Jika popup instal belum ditawarkan, gunakan menu browser.';
       steps = ['Buka situs ini di Chrome.', 'Buka menu browser dan cari Instal aplikasi atau Tambahkan ke layar utama.', 'Ikuti konfirmasi yang ditampilkan browser. Jika pilihan belum ada, coba lagi setelah halaman selesai dimuat.'];
