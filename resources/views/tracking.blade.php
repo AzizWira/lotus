@@ -1,5 +1,6 @@
 @extends('layouts.app')
 @section('title','Tracking — Jajanan Lotus')
+@section('description', 'Ikuti perjalanan barang Jajanan Lotus. Cari status paket berdasarkan kode batch atau PO, detail barang, negara, atau nomor resi.')
 @section('content')
 <section class="section"><div class="container">
 <div class="section-head"><div><div class="eyebrow">TRACKING PUBLIK</div><h2>Cek perjalanan barang</h2><p>Cari berdasarkan Batch/PO, detail barang, negara, atau tracking number.</p></div></div>

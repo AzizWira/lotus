@@ -1,5 +1,6 @@
 @extends('layouts.app')
 @section('title', $product->name . ' — Jajanan Lotus')
+@section('description', \Illuminate\Support\Str::limit(\Illuminate\Support\Str::squish($product->description ?? '') ?: 'Lihat variasi, harga, dan ketersediaan ' . $product->name . ' di katalog Jajanan Lotus.', 155))
 
 @section('content')
 <section class="section">

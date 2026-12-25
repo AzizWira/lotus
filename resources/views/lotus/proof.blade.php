@@ -1,5 +1,6 @@
 @extends('layouts.app')
 @section('title','Galeri Proof - Jajanan Lotus')
+@section('description', 'Lihat dokumentasi pembelian dan perjalanan barang Jajanan Lotus, mulai dari bukti checkout sampai barang tiba.')
 @section('content')
 <section class="container encoer-section bottom-section">
     <div class="section-head"><div><div class="overline">Jajanan Lotus</div><h2>Galeri Proof</h2><p>Dokumentasi pembelian dan perjalanan barang.</p></div></div>

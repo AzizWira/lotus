@@ -1,5 +1,6 @@
 @extends('layouts.app')
 @section('title','Kalkulator — Jajanan Lotus')
+@section('description', 'Perkirakan biaya jastip dan group order di Jajanan Lotus berdasarkan harga barang, pilihan pengiriman, dan jumlah barang dalam batch.')
 
 @section('content')
 <section class="section">

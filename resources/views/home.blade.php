@@ -1,11 +1,12 @@
 @extends('layouts.app')
-@section('title','Jajanan Lotus — Your wishlist, our little mission')
+@section('title', 'Jajanan Lotus | Group Order & Jastip Merchandise')
+@section('description', 'Group order dan jastip album, photocard, dan merchandise fandom. Temukan barang pre-order atau ready stock, cek estimasi harga, dan lacak paketmu.')
 @section('content')
-<section class="encoer-hero container"><div class="hero-editorial"><div class="overline"><span class="tiny-flower"></span> YOUR FANDOM FINDS A HOME</div><h1>Jauh di sana.<br><em>Dekat di hati.</em></h1><p>Album incaran, photocard kesayangan, sampai little things yang bikin senyum. Titip wishlist kamu, biar kami yang jemput.</p><div class="actions"><a class="btn btn-primary" href="/shop">Temukan wishlist-mu <x-encoer-icon name="arrow"/></a><a class="text-link" href="/calculator">Hitung estimasi dulu</a></div><div class="hero-note"><span class="dot"></span> Pre-order & ready stock <span>·</span> Update setiap perjalanan</div></div><div class="hero-art"><div class="orbit orbit-one"></div><div class="orbit orbit-two"></div><div class="floating-note note-top">packed with a little love</div><img src="/images/jajanan-lotus-logo.png" alt="Rumah wishlist Jajanan Lotus" fetchpriority="high"><div class="floating-note note-bottom"><x-encoer-icon name="parcel"/> from their world, to yours.</div></div></section>
+<section class="encoer-hero container"><div class="hero-editorial"><div class="overline"><span class="tiny-flower"></span> YOUR FANDOM FINDS A HOME</div><h1>Jauh di sana.<br><em>Dekat di hati.</em></h1><p>Ikut group order atau titip beli album, photocard, dan merchandise fandom. Pilih barang pre-order atau ready stock, cek estimasi harga, lalu pantau perjalanan paketmu.</p><div class="actions"><a class="btn btn-primary" href="/shop">Temukan wishlist-mu <x-encoer-icon name="arrow"/></a><a class="text-link" href="/calculator">Hitung estimasi dulu</a></div><div class="hero-note"><span class="dot"></span> Pre-order & ready stock <span>·</span> Update setiap perjalanan</div></div><div class="hero-art"><div class="orbit orbit-one"></div><div class="orbit orbit-two"></div><div class="floating-note note-top">packed with a little love</div><img src="/images/jajanan-lotus-logo.png" alt="Logo Jajanan Lotus" fetchpriority="high"></div></section>
 <section class="country-ribbon"><span>YOUR NEXT HAPPY MAIL</span><span>Korea Selatan</span><i></i><span>Jepang</span><i></i><span>China</span><i></i><span>Thailand</span><i></i><span>Amerika Serikat</span></section>
 <section class="container encoer-section"><div class="section-head"><div><div class="overline">THE LITTLE WISHLIST CLUB</div><h2>Mau titip apa hari ini?</h2><p>Semua yang kamu butuhkan, dalam satu rumah.</p></div><span class="hand-note">made for your collecting era</span></div><div class="service-grid">@foreach([['bag','/shop','01','Cari favoritmu','PO baru dan ready stock pilihan.'],['calc','/calculator','02','Hitung dulu, tenang kemudian','Estimasi harga dari berbagai negara.'],['parcel','/tracking','03','Ikuti perjalanan paket','Cek kabar batch dan status barang.'],['chat','/team','04','Cerita ke admin','Bingung mulai dari mana? Kami bantu.']] as [$icon,$url,$n,$title,$desc])<a class="service-card" href="{{ $url }}"><span class="service-top"><x-encoer-icon :name="$icon"/><small>{{ $n }}</small></span><h3>{{ $title }}</h3><p>{{ $desc }}</p><span class="service-link">Yuk, lihat <x-encoer-icon name="arrow"/></span></a>@endforeach</div></section>
 <section class="container encoer-section">
-  <div class="section-head"><div><div class="overline">OPEN PRE-ORDER</div><h2>Event yang sedang dibuka</h2></div></div>
+  <div class="section-head"><div><div class="overline">OPEN PRE-ORDER</div><h2>Event yang sedang dibuka</h2><p>Buka event untuk melihat koleksi dan periode pemesanannya.</p></div></div>
   <div class="lotus-events">
     @forelse($events as $event)
       <a class="lotus-event card" href="{{ route('lotus.event', $event) }}">
@@ -16,7 +17,7 @@
       <div class="card empty">Belum ada event PO yang dibuka.</div>
     @endforelse
   </div>
-  <div class="section-head"><div><h2>Jelajahi katalog</h2></div></div>
+  <div class="section-head"><div><h2>Jelajahi katalog</h2><p>Pilih fandom, pre-order, atau lokasi stok untuk menemukan barang incaranmu.</p></div></div>
   <div class="actions">
     @foreach(\App\Support\Lotus::FANDOMS as $fandom)
       <a class="btn btn-soft" href="{{ route('catalog.index', ['fandom' => $fandom]) }}">{{ $fandom }}</a>

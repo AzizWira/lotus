@@ -12,6 +12,22 @@
 
     <title>@yield('title','Jajanan Lotus')</title>
 
+    @hasSection('description')
+        <meta name="description" content="@yield('description')">
+        <meta property="og:type" content="website">
+        <meta property="og:locale" content="id_ID">
+        <meta property="og:site_name" content="Jajanan Lotus">
+        <meta property="og:title" content="@yield('title', 'Jajanan Lotus')">
+        <meta property="og:description" content="@yield('description')">
+        <meta property="og:url" content="{{ url()->current() }}">
+        <meta property="og:image" content="{{ asset('images/jajanan-lotus-preview.jpg') }}">
+        <meta property="og:image:type" content="image/jpeg">
+        <meta property="og:image:width" content="1200">
+        <meta property="og:image:height" content="630">
+        <meta property="og:image:alt" content="Logo Jajanan Lotus">
+        <meta name="twitter:card" content="summary_large_image">
+    @endif
+
     @php
 
         $cssVersion = file_exists(public_path('css/app.css')) ? filemtime(public_path('css/app.css')) : '1';
