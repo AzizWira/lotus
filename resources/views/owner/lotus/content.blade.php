@@ -39,21 +39,46 @@
     </section>
 @endforeach
 {{ $events->withQueryString()->links() }}
-<h2>Galeri proof publik</h2>
-@foreach(collect([null])->concat($proofs->items()) as $proof)
+<h2 id="galeri-proof">Galeri proof publik</h2>
+<form class="card" method="post" action="{{ route('owner.lotus.proof.bulk') }}" enctype="multipart/form-data" data-loading-text="Mengunggah foto proof…">
+    @csrf
+    <h3>Tambah foto proof</h3>
+    <div class="form-grid">
+        <div class="field">
+            <label for="proof-album">Album</label>
+            <select class="select" name="stage" id="proof-album" required>
+                @foreach(\App\Support\Lotus::PROOF_STAGES as $key => $label)
+                    <option value="{{ $key }}" @selected(old('stage') === $key)>{{ $label }}</option>
+                @endforeach
+            </select>
+        </div>
+        <div class="field">
+            <label for="proof-gallery-files">Foto</label>
+            <input class="input" id="proof-gallery-files" type="file" name="images[]" accept="image/*"
+                aria-describedby="proof-upload-help" data-proof-gallery-files="{{ \App\Support\Lotus::PROOF_UPLOAD_LIMIT }}" multiple required>
+            <div class="help" id="proof-upload-help">Pilih sampai {{ \App\Support\Lotus::PROOF_UPLOAD_LIMIT }} foto sekaligus, maksimal 5 MB per foto.</div>
+            <p class="small muted" data-proof-gallery-selection role="status"></p>
+        </div>
+        <div class="field full form-grid" data-proof-gallery-captions data-previous-captions="{{ json_encode(old('captions', [])) }}" hidden></div>
+        <input type="hidden" name="published" value="0">
+        <label class="invoice-check"><input type="checkbox" name="published" value="1" @checked(old('published', true))> Tampilkan publik</label>
+    </div>
+    <button class="btn btn-primary">Simpan foto</button>
+</form>
+@foreach($proofs as $proof)
     <section class="card">
-        <form method="post" action="{{ route('owner.lotus.proof',$proof?->id ? ['proof'=>$proof->id] : []) }}" enctype="multipart/form-data">
+        <form method="post" action="{{ route('owner.lotus.proof', ['proof' => $proof->id]) }}" enctype="multipart/form-data">
             @csrf
-            <h3>{{ $proof?->caption ?? 'Tambah foto' }}</h3>
+            <h3>{{ $proof->caption }}</h3>
             <div class="form-grid">
                 <div class="field"><label>Album</label><select class="select" name="stage">@foreach(\App\Support\Lotus::PROOF_STAGES as $key=>$label)<option value="{{ $key }}" @selected($proof?->stage===$key)>{{ $label }}</option>@endforeach</select></div>
-                <div class="field"><label>Foto</label><input class="input" type="file" name="image" accept="image/*" @required(!$proof)></div>
+                <div class="field"><label>Foto</label><input class="input" type="file" name="image" accept="image/*"></div>
                 <div class="field"><label>Keterangan</label><input class="input" name="caption" value="{{ $proof?->caption }}" required maxlength="500"></div>
                 <label class="invoice-check"><input type="checkbox" name="published" value="1" @checked($proof?->published ?? true)> Tampilkan publik</label>
             </div>
             <button class="btn btn-primary">Simpan foto</button>
         </form>
-        @if($proof)<form method="post" action="{{ route('owner.lotus.proof.destroy',$proof->id) }}" data-confirm="Hapus foto galeri ini?">@csrf @method('delete')<button class="btn btn-danger btn-sm">Hapus foto</button></form>@endif
+        <form method="post" action="{{ route('owner.lotus.proof.destroy',$proof->id) }}" data-confirm="Hapus foto galeri ini?">@csrf @method('delete')<button class="btn btn-danger btn-sm">Hapus foto</button></form>
     </section>
 @endforeach
 {{ $proofs->withQueryString()->links() }}

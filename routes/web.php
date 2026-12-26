@@ -67,6 +67,7 @@ Route::prefix('owner')->name('owner.')->middleware(['auth','verified','role:owne
         Route::post('/settings', 'settings')->name('settings');
         Route::post('/event/{event?}', 'event')->name('event');
         Route::delete('/event/{event}', 'destroyEvent')->name('event.destroy');
+        Route::post('/proof/bulk', 'bulkProof')->name('proof.bulk');
         Route::post('/proof/{proof?}', 'proof')->name('proof');
         Route::delete('/proof/{proof}', 'destroyProof')->name('proof.destroy');
         Route::get('/payment-two', 'paymentTwo')->name('payment-two');

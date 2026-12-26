@@ -491,7 +491,7 @@
 
   // Semua input gambar mendapat preview otomatis.
   qa('input[type="file"][accept*="image"]').forEach(input=>{
-    if(input.hasAttribute('data-proof-input')) return;
+    if(input.hasAttribute('data-proof-input') || input.hasAttribute('data-proof-gallery-files')) return;
     let preview=input.parentElement?.querySelector('[data-image-preview]');
     if(!preview){preview=document.createElement('div');preview.className='image-input-preview';preview.dataset.imagePreview='1';preview.hidden=true;input.insertAdjacentElement('afterend',preview);}
     let objectUrl=null;
@@ -503,6 +503,43 @@
       objectUrl=URL.createObjectURL(file);const img=document.createElement('img');img.src=objectUrl;img.alt='Preview gambar';preview.append(img);preview.hidden=false;
     });
   });
+
+  const galleryFiles=q('[data-proof-gallery-files]');
+  if(galleryFiles){
+    const captions=q('[data-proof-gallery-captions]',galleryFiles.form);
+    const selection=q('[data-proof-gallery-selection]',galleryFiles.form);
+    const limit=Number(galleryFiles.dataset.proofGalleryFiles);
+    let previousCaptions=JSON.parse(captions.dataset.previousCaptions);
+
+    galleryFiles.addEventListener('change',()=>{
+      const files=[...galleryFiles.files];
+      const error=files.length>limit ? `Pilih maksimal ${limit} foto per unggahan.` : '';
+      galleryFiles.setCustomValidity(error);
+      captions.replaceChildren();
+      captions.hidden=files.length===0 || Boolean(error);
+      selection.textContent=error || (files.length ? `${files.length} foto dipilih. Isi keterangan untuk setiap foto.` : '');
+      if(captions.hidden) return;
+
+      files.forEach((file,index)=>{
+        const field=document.createElement('div');
+        field.className='field full';
+        const label=document.createElement('label');
+        const caption=document.createElement('input');
+        caption.id=`proof-gallery-caption-${index}`;
+        caption.name='captions[]';
+        caption.className='input';
+        caption.maxLength=500;
+        caption.required=true;
+        caption.value=previousCaptions?.[index] ?? '';
+        label.htmlFor=caption.id;
+        label.textContent=`Keterangan foto ${index+1} (${file.name})`;
+        field.append(label,caption);
+        captions.append(field);
+      });
+      previousCaptions=[];
+      refreshRequiredMarks(captions);
+    });
+  }
 
   // Field Tagihan Tambahan hanya tampil sesuai jenis yang dipilih.
   qa('[data-adjustment-form]').forEach(form=>{

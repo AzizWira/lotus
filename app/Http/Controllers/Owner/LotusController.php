@@ -11,6 +11,7 @@ use Illuminate\Http\Request;
 use Illuminate\Support\Facades\{DB, Storage};
 use Illuminate\Support\Str;
 use Illuminate\Validation\Rule;
+use Illuminate\Validation\ValidationException;
 
 class LotusController extends Controller
 {
@@ -98,6 +99,55 @@ class LotusController extends Controller
             DB::table('lotus_proofs')->insert($fields + ['created_at' => now()]);
         }
         return back()->with('success', 'Foto proof disimpan.');
+    }
+
+    public function bulkProof(Request $request, ImageStorageService $images)
+    {
+        $data = $request->validate([
+            'stage' => ['required', Rule::in(array_keys(Lotus::PROOF_STAGES))],
+            'images' => ['required', 'array', 'list', 'max:'.Lotus::PROOF_UPLOAD_LIMIT],
+            'images.*' => ['required', 'image', 'max:5120'],
+            'captions' => ['required', 'array', 'list', 'max:'.Lotus::PROOF_UPLOAD_LIMIT],
+            'captions.*' => ['required', 'string', 'max:500'],
+            'published' => ['nullable', 'boolean'],
+        ], [
+            'images.required' => 'Pilih minimal satu foto.',
+            'images.max' => 'Maksimal :max foto per unggahan.',
+            'images.*.image' => 'Setiap file harus berupa gambar.',
+            'images.*.max' => 'Ukuran setiap foto maksimal 5 MB.',
+            'captions.required' => 'Isi keterangan untuk setiap foto.',
+            'captions.*.required' => 'Isi keterangan untuk setiap foto.',
+        ]);
+
+        if (count($data['images']) !== count($data['captions'])) {
+            throw ValidationException::withMessages(['captions' => 'Jumlah keterangan harus sesuai dengan jumlah foto.']);
+        }
+
+        $now = now();
+        $fields = [
+            'stage' => $data['stage'],
+            'published' => $request->boolean('published'),
+            'created_at' => $now,
+            'updated_at' => $now,
+        ];
+        $rows = [];
+
+        try {
+            foreach ($data['images'] as $index => $file) {
+                $path = $images->storeOptimized($file, 'lotus-proofs', 'public', 1500)['path'];
+                $rows[] = $fields + ['image_path' => $path, 'caption' => $data['captions'][$index]];
+            }
+
+            DB::table('lotus_proofs')->insert($rows);
+        } catch (\Throwable $exception) {
+            foreach ($rows as $row) {
+                $this->deleteImage($row['image_path'], 'lotus-proofs');
+            }
+            throw $exception;
+        }
+
+        return redirect()->to(route('owner.lotus.content').'#galeri-proof')
+            ->with('success', count($rows).' foto proof disimpan.');
     }
 
     public function destroyProof(int $proof)
