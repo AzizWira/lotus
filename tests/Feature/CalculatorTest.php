@@ -32,6 +32,8 @@ class CalculatorTest extends TestCase
 
         $this->assertSame(120000, $result['shipping_idr']);
         $this->assertSame(145000, $result['shared_fee_total_idr']);
+        $this->assertSame(5000, $result['admin_fee_share_idr']);
+        $this->assertSame(24000, $result['shipping_share_idr']);
         $this->assertSame(29000, $result['fee_per_item_idr']);
         $this->assertSame(269000, $result['total_idr']);
     }
@@ -49,5 +51,18 @@ class CalculatorTest extends TestCase
         $result = app(CalculatorService::class)->calculate($country, $shipping, 20000, 2);
         $this->assertSame(42500, $result['fee_per_item_idr']);
         $this->assertSame(282500, $result['total_idr']);
+    }
+
+    public function test_displayed_shares_add_up_to_the_existing_rounded_total(): void
+    {
+        $country = new Country(['rate' => 2811, 'admin_fee_idr' => 10001]);
+        $shipping = new ShippingOption(['amount_foreign' => 1]);
+
+        $result = app(CalculatorService::class)->calculate($country, $shipping, 20, 2);
+
+        $this->assertSame(56220, $result['item_price_idr']);
+        $this->assertSame(5001, $result['admin_fee_share_idr']);
+        $this->assertSame(1405, $result['shipping_share_idr']);
+        $this->assertSame(62626, $result['total_idr']);
     }
 }

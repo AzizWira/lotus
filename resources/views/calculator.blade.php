@@ -11,10 +11,23 @@
             <p class="muted">Kalkulator ini terutama untuk memperkirakan harga Batch sebelum take. Masukkan harga bersih barang, pilihan shipping, dan jumlah barang yang ikut barengan.</p>
 
             <div id="calc-output" class="brand-panel" hidden>
-                <div class="small muted">Estimasi</div>
+                <div class="small muted">Total estimasi per barang</div>
                 <div id="calc-total" class="calc-result">Rp0</div>
                 <div id="calc-detail" class="small muted"></div>
-                <div class="calc-note"><strong>Catatan:</strong> Harga menggunakan estimasi shipping sehingga dapat naik/turun mengikuti shipping aktual. Harga barang merupakan harga bersih negara asal dan belum termasuk tax/pajak.</div>
+                <div id="calc-breakdown">
+                    <div class="summary-row"><span>Harga satuan barang</span><strong id="calc-item-price"></strong></div>
+                    <div class="summary-row"><span>Bagian fee admin</span><strong id="calc-admin-fee"></strong></div>
+                    <div class="summary-row"><span>Bagian ongkir</span><strong id="calc-shipping"></strong></div>
+                    <div class="calc-note">
+                        <strong>Cara hitung</strong>
+                        <ol>
+                            <li>Kalikan harga satuan barang dengan kurs negara asal.</li>
+                            <li>Bagi fee admin dan ongkir dengan jumlah barengan. Rincian dibulatkan agar sesuai dengan total.</li>
+                            <li>Harga satuan barang, bagian fee admin, dan bagian ongkir dijumlahkan menjadi estimasi untuk satu barang.</li>
+                        </ol>
+                        <div>Ongkir masih berupa estimasi dan bisa berubah mengikuti biaya pengiriman aktual. Total belum termasuk pajak.</div>
+                    </div>
+                </div>
             </div>
         </div>
 

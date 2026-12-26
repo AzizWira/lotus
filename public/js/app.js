@@ -536,6 +536,7 @@
       calc.dataset.submitting='1';
 
       const out=q('#calc-output');
+      const breakdown=q('#calc-breakdown');
       const button=q('button[type="submit"]',calc);
       button.disabled=true;
       const original=button.textContent;
@@ -550,13 +551,19 @@
         });
         const data=await res.json();
         if(!res.ok) throw new Error(data.message||'Periksa input kalkulator.');
-        q('#calc-total').textContent=new Intl.NumberFormat('id-ID',{style:'currency',currency:'IDR',maximumFractionDigits:0}).format(data.total_idr);
-        q('#calc-detail').textContent=`Rate hari ini: ${new Intl.NumberFormat('id-ID',{maximumFractionDigits:4}).format(data.rate)} · Fee per barang: Rp${new Intl.NumberFormat('id-ID').format(data.fee_per_item_idr)}`;
+        const rupiah=new Intl.NumberFormat('id-ID',{style:'currency',currency:'IDR',maximumFractionDigits:0});
+        q('#calc-total').textContent=rupiah.format(data.total_idr);
+        q('#calc-detail').textContent=`Kurs: ${new Intl.NumberFormat('id-ID',{maximumFractionDigits:4}).format(data.rate)}`;
+        q('#calc-item-price').textContent=rupiah.format(data.item_price_idr);
+        q('#calc-admin-fee').textContent=rupiah.format(data.admin_fee_share_idr);
+        q('#calc-shipping').textContent=rupiah.format(data.shipping_share_idr);
+        breakdown.hidden=false;
         out.hidden=false;
       }catch(err){
         out.hidden=false;
         q('#calc-total').textContent='Belum dapat dihitung';
         q('#calc-detail').textContent=err.message;
+        breakdown.hidden=true;
       }finally{
         calc.dataset.submitting='0';
         button.disabled=false;
