@@ -13,6 +13,8 @@
 </div>
 
 @if(auth()->user()->isOwner())
+    @include('owner.partials.analysis')
+
     <div class="attention-grid">
         <a class="attention-card {{ $stats['pendingPayments'] ? 'needs-action' : '' }}" href="{{ route('owner.payments.index',['status'=>'pending']) }}">
             <span>Pembayaran perlu dicek</span><strong>{{ $stats['pendingPayments'] }}</strong><small>Verifikasi bukti transfer customer</small>

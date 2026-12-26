@@ -56,6 +56,10 @@
             <div class="actions" style="margin-top:15px">
                 @if($review->trashed())
                     <form method="post" action="{{ route('owner.testimonials.restore',$review) }}">@csrf<button type="submit" class="btn btn-soft">Pulihkan testimoni</button></form>
+                    <form method="post" action="{{ route('owner.testimonials.purge', $review) }}" data-confirm="Hapus testimoni dan fotonya secara permanen? Keduanya tidak dapat dipulihkan.">
+                        @csrf @method('delete')
+                        <button type="submit" class="btn btn-danger">Hapus permanen</button>
+                    </form>
                 @else
                     <form method="post" action="{{ route('owner.testimonials',$review) }}">@csrf<input type="hidden" name="approved" value="{{ $review->approved ? 0 : 1 }}"><button type="submit" class="btn btn-soft">{{ $review->approved ? 'Tarik publikasi' : 'Setujui & publikasikan' }}</button></form>
                     <form method="post" action="{{ route('owner.testimonials.destroy',$review) }}" data-confirm-title="Hapus testimoni" data-confirm="Hapus testimoni ini? Testimoni akan hilang dari halaman publik dan dapat dipulihkan melalui arsip.">@csrf @method('delete')<button type="submit" class="btn btn-danger">Hapus testimoni</button></form>

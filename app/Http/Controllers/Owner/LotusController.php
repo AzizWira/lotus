@@ -24,7 +24,7 @@ class LotusController extends Controller
         ]);
     }
 
-    public function settings(Request $request)
+    public function settings(Request $request, ImageStorageService $images)
     {
         $rules = ['qris' => 'nullable|image|mimes:png,jpg,jpeg,webp|max:5120', 'remove_qris' => 'nullable|boolean'];
         foreach (['terms', 'refund', 'faq'] as $key) {
@@ -34,20 +34,29 @@ class LotusController extends Controller
             $rules['shopee_'.$size] = 'nullable|url:https|max:500';
         }
         $data = $request->validate($rules);
-        $oldQr = Lotus::setting('qris_image');
-        $newQr = $request->hasFile('qris') ? $request->file('qris')->store('lotus-qris', 'public') : null;
-        DB::transaction(function () use ($data, $newQr) {
-            foreach ($data as $key => $value) {
-                if (!in_array($key, ['qris', 'remove_qris'], true)) {
-                    DB::table('lotus_settings')->updateOrInsert(['key' => $key], ['value' => $value ?? '']);
+        $newQr = $request->hasFile('qris')
+            ? $images->storeWebp($request->file('qris'), 'lotus-qris', 'qris', 4096, ImageStorageService::LOSSLESS_WEBP)
+            : null;
+        try {
+            $oldQr = DB::transaction(function () use ($data, $newQr) {
+                $oldQr = DB::table('lotus_settings')->where('key', 'qris_image')->lockForUpdate()->value('value');
+                foreach ($data as $key => $value) {
+                    if (!in_array($key, ['qris', 'remove_qris'], true)) {
+                        DB::table('lotus_settings')->updateOrInsert(['key' => $key], ['value' => $value ?? '']);
+                    }
                 }
-            }
-            if ($newQr) {
-                DB::table('lotus_settings')->updateOrInsert(['key' => 'qris_image'], ['value' => $newQr]);
-            } elseif (!empty($data['remove_qris'])) {
-                DB::table('lotus_settings')->where('key', 'qris_image')->delete();
-            }
-        });
+                if ($newQr) {
+                    DB::table('lotus_settings')->updateOrInsert(['key' => 'qris_image'], ['value' => $newQr]);
+                } elseif (!empty($data['remove_qris'])) {
+                    DB::table('lotus_settings')->where('key', 'qris_image')->delete();
+                }
+
+                return $oldQr;
+            });
+        } catch (\Throwable $exception) {
+            $this->deleteImage($newQr, 'lotus-qris');
+            throw $exception;
+        }
         if ($oldQr && ($newQr || !empty($data['remove_qris']))) {
             $this->deleteImage($oldQr, 'lotus-qris');
         }

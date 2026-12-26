@@ -5,9 +5,25 @@ namespace App\Services;
 use Illuminate\Http\UploadedFile;
 use Illuminate\Support\Facades\Storage;
 use Illuminate\Support\Str;
+use Illuminate\Validation\ValidationException;
 
 class ImageStorageService
 {
+    public const LOSSLESS_WEBP = 101;
+
+    public function __construct(private LotusStorage $storage) {}
+
+    public function storeWebp(UploadedFile $file, string $directory, string $field, int $maxDimension = 1500, int $quality = 82): string
+    {
+        $stored = $this->storeOptimized($file, $directory, 'public', $maxDimension, $quality);
+        if ($stored['mime_type'] !== 'image/webp') {
+            Storage::disk('public')->delete($stored['path']);
+            throw ValidationException::withMessages([$field => 'Gambar gagal dikonversi ke WebP. Coba unggah file PNG atau JPG yang valid.']);
+        }
+
+        return $stored['path'];
+    }
+
     public function storeOptimized(UploadedFile $file, string $directory, string $disk = 'local', int $maxDimension = 1800, int $quality = 82): array
     {
         $mime = strtolower((string) $file->getMimeType());
@@ -38,6 +54,7 @@ class ImageStorageService
 
         $tmp = tempnam(sys_get_temp_dir(), 'gbukr-img-');
         if ($tmp === false || !imagewebp($canvas, $tmp, $quality)) {
+            if ($tmp !== false) @unlink($tmp);
             if (is_resource($image) || $image instanceof \GdImage) imagedestroy($image);
             if (is_resource($canvas) || $canvas instanceof \GdImage) imagedestroy($canvas);
             $path = $file->store($directory, $disk);
@@ -46,10 +63,20 @@ class ImageStorageService
 
         $filename = Str::uuid() . '.webp';
         $path = trim($directory, '/') . '/' . $filename;
-        Storage::disk($disk)->put($path, file_get_contents($tmp));
-        @unlink($tmp);
-        imagedestroy($image);
-        imagedestroy($canvas);
+        try {
+            $content = file_get_contents($tmp);
+            if ($content === false) {
+                throw new \RuntimeException('Gambar gagal dibaca setelah konversi.');
+            }
+            $this->storage->assertFits(strlen($content));
+            if (!Storage::disk($disk)->put($path, $content)) {
+                throw new \RuntimeException('Gambar gagal disimpan.');
+            }
+        } finally {
+            @unlink($tmp);
+            imagedestroy($image);
+            imagedestroy($canvas);
+        }
 
         return ['path' => $path, 'mime_type' => 'image/webp', 'size' => Storage::disk($disk)->size($path)];
     }

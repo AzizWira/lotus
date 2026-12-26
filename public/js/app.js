@@ -47,6 +47,16 @@
     if(timeout>0) window.setTimeout(()=>closeToast(toast),timeout);
   });
 
+  const storageWarning=q('[data-storage-warning]');
+  if(storageWarning){
+    let alreadyShown=false;
+    try{
+      alreadyShown=sessionStorage.getItem('lotus-storage-warning')==='1';
+      if(!alreadyShown) sessionStorage.setItem('lotus-storage-warning','1');
+    }catch(_){}
+    if(!alreadyShown) storageWarning.showModal();
+  }
+
   const toastStack=q('.toast-stack');
   const processingToast=q('[data-processing-toast]');
   const processingTitle=q('[data-processing-title]',processingToast||document);

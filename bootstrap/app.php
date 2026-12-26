@@ -1,6 +1,7 @@
 <?php
 
 use App\Http\Middleware\EnsureRole;
+use App\Http\Middleware\CheckUploadCapacity;
 use Illuminate\Foundation\Application;
 use Illuminate\Foundation\Configuration\Exceptions;
 use Illuminate\Foundation\Configuration\Middleware;
@@ -21,6 +22,7 @@ return Application::configure(basePath: dirname(__DIR__))
         ]);
 
         $middleware->redirectGuestsTo('/login');
+        $middleware->web(append: [CheckUploadCapacity::class]);
     })
     ->withExceptions(function (Exceptions $exceptions): void {
         // Exception khusus aplikasi ditangani pada controller/middleware terkait.

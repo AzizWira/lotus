@@ -571,6 +571,17 @@ button:disabled,.btn[disabled]{opacity:.62;cursor:not-allowed;transform:none!imp
 .cleanup-review-meta{display:flex;gap:7px;flex-wrap:wrap;margin-top:7px}
 .cleanup-review-reasons{margin:9px 0 0;padding-left:18px;color:var(--muted);font-size:.84rem;line-height:1.55}
 .cleanup-safe-list{margin:8px 0 16px;padding:12px 14px;border:1px dashed var(--line);border-radius:14px;background:#fff}
+.owner-analysis{margin-bottom:24px}
+.owner-analysis h2{margin-bottom:12px}
+.owner-analysis progress{display:block;min-width:0;width:100%;height:9px;accent-color:#8a659e}
+.analysis-storage-categories{display:grid;gap:10px;margin-top:18px}
+.analysis-bar-row{display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:center;gap:8px;font-size:.82rem}
+.analysis-storage-categories .analysis-bar-row{grid-template-columns:minmax(0,1.3fr) minmax(0,1fr) minmax(60px,auto)}
+.analysis-bar-row strong{text-align:right;white-space:nowrap}
+.analysis-day,.analysis-chart-key{display:grid;grid-template-columns:48px 1fr 1fr;align-items:center;gap:10px;font-size:.82rem;margin-top:8px}
+.analysis-chart-key span:first-child{grid-column:2;color:#624877}
+.analysis-chart-key span:last-child{color:#52613a}
+.owner-analysis progress.analysis-orders{accent-color:#738753}
 @media(max-width:720px){
   .dialog-wide{width:calc(100% - 16px)}
   .import-cleanup-dialog,.review-dialog-shell{max-height:92vh}
