@@ -356,6 +356,7 @@ h3{font-size:1.15rem;letter-spacing:-.02em}
 
 /* v1.0.6 — notifications, role mode, payment proof, cart safety */
 .toast-stack{position:fixed;top:92px;right:20px;z-index:80;display:grid;gap:10px;width:min(390px,calc(100vw - 28px));pointer-events:none}
+dialog>.toast-stack{position:absolute;top:12px;right:12px;width:min(390px,calc(100% - 24px))}
 .toast{pointer-events:auto;display:flex;align-items:flex-start;justify-content:space-between;gap:14px;padding:14px 16px;border-radius:16px;border:1px solid var(--line);box-shadow:0 18px 48px rgba(32,48,79,.18);background:#fff;animation:toast-in .22s ease both}
 .toast-success{background:linear-gradient(135deg,#edfff7,#ffffff);border-color:#bfe9d6;color:#17664b}
 .toast-error{background:linear-gradient(135deg,#fff1f4,#ffffff);border-color:#ffcbd5;color:#9d2c42}

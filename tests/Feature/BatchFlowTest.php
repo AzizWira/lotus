@@ -58,6 +58,34 @@ class BatchFlowTest extends TestCase
 
         $this->actingAs($owner)->get(route('owner.batches.show', $batch))->assertOk()->assertSee($batch->code);
         $this->get(route('tracking'))->assertOk()->assertSee($batch->code);
+
+        $orderUrl = route('owner.batches.orders.store', $batch);
+        $payload = [
+            'customer_name' => 'Customer Chat',
+            'customer_username' => 'customerchat',
+            'item_name' => 'Photocard',
+            'description_type' => 'Photocard',
+            'qty' => 1,
+            'invoice_type' => 'full',
+            'invoice_amount' => 50000,
+        ];
+        $headers = ['X-Lotus-Submission' => str_repeat('a', 32)];
+
+        $this->from(route('owner.batches.show', $batch))->post($orderUrl, [], $headers)
+            ->assertOk()->assertJsonPath('redirect', route('owner.batches.show', $batch))
+            ->assertSessionHasErrors(['customer_name', 'item_name']);
+
+        $headers['X-Lotus-Submission'] = str_repeat('b', 32);
+        $first = $this->post($orderUrl, $payload, $headers)->assertOk()->assertSessionHas('success');
+        $this->post($orderUrl, $payload, $headers)->assertOk()->assertExactJson($first->json());
+        $this->assertDatabaseCount('orders', 1);
+        $this->assertDatabaseCount('invoices', 1);
+        $this->assertSame(1, User::where('role', 'customer')->count());
+
+        $headers['X-Lotus-Submission'] = str_repeat('c', 32);
+        $this->post($orderUrl, $payload, $headers)->assertOk()->assertSessionHas('success');
+        $this->assertDatabaseCount('orders', 2);
+        $this->assertSame(1, User::where('role', 'customer')->count());
     }
 
     public function test_warehouse_must_belong_to_selected_country(): void

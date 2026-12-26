@@ -60,7 +60,6 @@
   const toastStack=q('.toast-stack');
   const processingToast=q('[data-processing-toast]');
   const processingTitle=q('[data-processing-title]',processingToast||document);
-  let processingTimer=null;
 
   // Processing toast harus benar-benar hidden saat page load. CSS global juga
   // menghormati atribut [hidden] agar tidak kalah oleh .toast { display:flex }.
@@ -69,21 +68,16 @@
     processingToast.setAttribute('aria-hidden','true');
   }
 
-  const showProcessing=(text='Memproses…',temporary=false)=>{
+  const showProcessing=(text='Memproses…')=>{
     if(!processingToast) return;
-    if(processingTimer){window.clearTimeout(processingTimer);processingTimer=null;}
     if(processingTitle) processingTitle.textContent=text;
     processingToast.classList.remove('toast-hide');
     processingToast.hidden=false;
     processingToast.setAttribute('aria-hidden','false');
-    if(temporary){
-      processingTimer=window.setTimeout(()=>hideProcessing(),4500);
-    }
   };
 
   const hideProcessing=()=>{
     if(!processingToast) return;
-    if(processingTimer){window.clearTimeout(processingTimer);processingTimer=null;}
     processingToast.hidden=true;
     processingToast.setAttribute('aria-hidden','true');
   };
@@ -103,7 +97,7 @@
     button.addEventListener('click',()=>closeToast(toast));
     toast.append(content,button);
     toastStack.append(toast);
-    window.setTimeout(()=>closeToast(toast),timeout);
+    if(timeout>0) window.setTimeout(()=>closeToast(toast),timeout);
   };
 
   // Required fields memakai indikator dan validasi GBUKR, bukan popup bawaan browser.
@@ -372,55 +366,119 @@
     if(!message) return;
 
     event.preventDefault();
+    const submitter=event.submitter;
     openConfirm(message,()=>{
       form.dataset.confirmed='1';
-      if(otherDirty.length>0) dirtyForms.clear();
-      else dirtyForms.delete(form);
-      syncUnsavedIndicator();
-      form.requestSubmit();
+      try{
+        form.requestSubmit(submitter||undefined);
+      }finally{
+        delete form.dataset.confirmed;
+      }
     },title);
   }));
 
-  // Semua form mutasi biasa dikunci ketika submit untuk mencegah klik ganda dan record duplikat.
-  qa('form').forEach(form=>form.addEventListener('submit',event=>{
-    if(event.defaultPrevented) return;
-    const method=(form.getAttribute('method')||'get').toLowerCase();
-    if(method==='get' || method==='dialog' || form.hasAttribute('data-async-form')) return;
+  let activeSubmission=null;
+  const submissionTokens=new WeakMap();
+  const unlockSubmission=()=>{
+    if(!activeSubmission) return;
+    const {form,buttons,timer}=activeSubmission;
+    window.clearTimeout(timer);
+    form.removeAttribute('aria-busy');
+    buttons.forEach(button=>button.disabled=false);
+    activeSubmission=null;
+    hideProcessing();
+  };
 
-    if(form.dataset.submitting==='1'){
-      event.preventDefault();
+  document.addEventListener('submit',event=>{
+    if(!activeSubmission || !(event.target instanceof HTMLFormElement)) return;
+    if(event.target.method==='get' || event.target.method==='dialog') return;
+    event.preventDefault();
+    event.stopImmediatePropagation();
+  },true);
+
+  document.addEventListener('submit',async event=>{
+    const form=event.target;
+    if(event.defaultPrevented || !(form instanceof HTMLFormElement) || form.hasAttribute('data-async-form')) return;
+    const submitter=event.submitter;
+    const method=(submitter?.getAttribute('formmethod')||form.method).toLowerCase();
+    if(method!=='post') return;
+    const url=new URL(submitter?.getAttribute('formaction')||form.action,location.href);
+    const target=submitter?.getAttribute('formtarget')||form.target;
+    if(url.origin!==location.origin || (target && target!=='_self')) return;
+
+    const dialog=form.closest('dialog[open]');
+    if(dialog && toastStack && toastStack.parentElement!==dialog){
+      const originalParent=toastStack.parentElement;
+      dialog.append(toastStack);
+      dialog.addEventListener('close',()=>originalParent.append(toastStack),{once:true});
+    }
+
+    const buttons=Array.from(form.elements).filter(button=>['submit','image'].includes(button.type) && !button.disabled);
+    form.setAttribute('aria-busy','true');
+    showProcessing(form.dataset.loadingText||'Memproses data…');
+
+    if(form.hasAttribute('data-download-form')){
+      activeSubmission={form,buttons,timer:window.setTimeout(unlockSubmission,4500)};
       return;
     }
 
-    form.dataset.submitting='1';
-    dirtyForms.delete(form);
-    syncUnsavedIndicator();
-
-    const buttons=qa('button[type="submit"],input[type="submit"]',form);
-    buttons.forEach(button=>{
-      button.disabled=true;
-      if(button instanceof HTMLButtonElement){
-        button.dataset.originalText=button.textContent||'';
-        button.textContent=form.dataset.buttonLoadingText||'Memproses…';
-      }
-    });
-
-    const temporary=form.hasAttribute('data-download-form');
-    showProcessing(form.dataset.loadingText||'Memproses data…',temporary);
-
-    if(temporary){
-      window.setTimeout(()=>{
-        form.dataset.submitting='0';
-        buttons.forEach(button=>{
-          button.disabled=false;
-          if(button instanceof HTMLButtonElement && button.dataset.originalText){
-            button.textContent=button.dataset.originalText;
-          }
-        });
-        hideProcessing();
-      },4500);
+    event.preventDefault();
+    const data=new FormData(form,submitter||undefined);
+    buttons.forEach(button=>button.disabled=true);
+    const multipart=(submitter?.getAttribute('formenctype')||form.enctype)==='multipart/form-data';
+    const controller=new AbortController();
+    const timeout=multipart?120000:30000;
+    activeSubmission={form,buttons,timer:window.setTimeout(()=>controller.abort(),timeout)};
+    let token=submissionTokens.get(form);
+    if(!token){
+      token=Array.from(crypto.getRandomValues(new Uint8Array(16)),byte=>byte.toString(16).padStart(2,'0')).join('');
+      submissionTokens.set(form,token);
     }
-  }));
+
+    let destination;
+    try{
+      const response=await fetch(url,{
+        method:'POST',
+        body:multipart?data:new URLSearchParams(data),
+        headers:{'X-Lotus-Submission':token},
+        redirect:'error',
+        signal:controller.signal,
+      });
+      if(response.ok){
+        const result=await response.json();
+        if(typeof result.redirect!=='string') throw new Error();
+        destination=result.redirect;
+      }else if(response.status===409){
+        showClientToast('Permintaan ini sudah diterima. Cek hasilnya di daftar data sebelum mencoba lagi.','error',0);
+      }else if(response.status>=400 && response.status<500){
+        submissionTokens.delete(form);
+        const message={
+          403:'Data gagal disimpan karena akses ditolak.',
+          413:'Data gagal disimpan karena ukuran unggahan terlalu besar.',
+          419:'Sesi sudah habis. Muat ulang halaman sebelum menyimpan lagi.',
+          429:'Terlalu banyak permintaan. Tunggu sebentar sebelum menyimpan lagi.',
+        }[response.status]||'Data gagal disimpan. Periksa isian lalu coba kembali.';
+        showClientToast(message,'error',0);
+      }else{
+        showClientToast('Server mengalami gangguan. Penyimpanan belum bisa dipastikan. Cek daftar data sebelum mengirim ulang.','error',0);
+      }
+    }catch(_){
+      const reason=controller.signal.aborted?'Server belum merespons dalam batas waktu.':'Respons dari server tidak diterima.';
+      showClientToast(reason+' Penyimpanan belum bisa dipastikan. Cek daftar data sebelum mengirim ulang.','error',0);
+    }finally{
+      if(!destination) unlockSubmission();
+    }
+
+    if(destination){
+      window.clearTimeout(activeSubmission.timer);
+      activeSubmission.completed=true;
+      activeSubmission.timer=window.setTimeout(unlockSubmission,4500);
+      hideProcessing();
+      dirtyForms.clear();
+      syncUnsavedIndicator();
+      location.assign(destination);
+    }
+  });
 
   const shouldGuardLink=anchor=>{
     if(dirtyForms.size===0) return false;
@@ -454,19 +512,11 @@
 
   // Browser dapat mengembalikan halaman dari bfcache setelah submit/download.
   // Reset state UI agar toast loading dan tombol tidak tertinggal dalam kondisi aktif.
-  const resetSubmitUi=()=>{
-    hideProcessing();
-    qa('form[data-submitting="1"]').forEach(form=>{
-      form.dataset.submitting='0';
-      qa('button[type="submit"],input[type="submit"]',form).forEach(button=>{
-        button.disabled=false;
-        if(button instanceof HTMLButtonElement && button.dataset.originalText){
-          button.textContent=button.dataset.originalText;
-        }
-      });
-    });
-  };
-  window.addEventListener('pageshow',resetSubmitUi);
+  window.addEventListener('pageshow',event=>{
+    if(!event.persisted) return;
+    if(activeSubmission?.completed) submissionTokens.delete(activeSubmission.form);
+    unlockSubmission();
+  });
 
   const proofInput=q('[data-proof-input]');
   const proofPreview=q('[data-proof-preview]');

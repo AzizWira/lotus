@@ -166,32 +166,64 @@ test('a slow test request times out without leaving the button locked', async ()
   assert.match(a.testResult.textContent, /Belum ada respons/);
 });
 
-test('closing notification help does not show the page processing toast', () => {
+test('dialog closes normally, duplicate saves are blocked, and timeout unlocks the form', async () => {
   const appSource = fs.readFileSync(new URL('../../public/js/app.js', import.meta.url), 'utf8');
   const toast = {hidden:false, classList:{remove(){}}, querySelector:()=>null, setAttribute(){}};
-  const forms = ['dialog', 'post'].map(method => {
-    const form = new EventTarget();
-    Object.assign(form, {
-      method, dataset:{}, querySelector:()=>null, querySelectorAll:()=>[],
-      getAttribute:name => name === 'method' ? method : null,
-      hasAttribute:()=>false,
-    });
-    return form;
-  });
+  const messages=[];
+  const submits=[];
+  const requests=[];
+  const button={type:'submit',disabled:false};
+  const redirects=[];
+  let expire;
+  class Form {
+    constructor(method){ this.method=method; }
+    action='https://example.test/save';
+    dataset={};
+    elements=[button];
+    closest(){ return null; }
+    setAttribute(){}
+    removeAttribute(){}
+    hasAttribute(){ return false; }
+  }
   vm.runInNewContext(appSource, {
-    window:{addEventListener(){}},
+    window:{addEventListener(){},setTimeout:callback=>{expire=callback; return 1;},clearTimeout(){}},
+    location:{href:'https://example.test/current',origin:'https://example.test',assign:url=>redirects.push(url)},
+    HTMLFormElement:Form, URL, URLSearchParams, AbortController,
+    FormData:class extends URLSearchParams{},
+    crypto:{getRandomValues:bytes=>bytes.fill(7)},
+    fetch:(_url,options)=>{
+      requests.push(options);
+      if(requests.length>1) return Promise.resolve({ok:true,json:async()=>({redirect:'/saved'})});
+      return new Promise((_,reject)=>options.signal.addEventListener('abort',()=>reject(options.signal.reason)));
+    },
     document:{
-      addEventListener(){},
-      querySelector:selector => selector === '[data-processing-toast]' ? toast : null,
-      querySelectorAll:selector => selector === 'form' ? forms : [],
+      addEventListener(type,handler){if(type==='submit') submits.push(handler);},
+      querySelector:selector => ({'[data-processing-toast]':toast,'.toast-stack':{append:node=>messages.push(node)}}[selector]||null),
+      querySelectorAll:()=>[],
+      createElement:()=>({dataset:{},setAttribute(){},addEventListener(){},append(content){this.message=content.textContent;}}),
     },
   });
-  forms[0].dispatchEvent(new Event('submit', {cancelable:true}));
+  const submit=form=>{
+    const event={target:form,preventDefault(){this.defaultPrevented=true;},stopImmediatePropagation(){}};
+    submits[0](event);
+    return submits[1](event);
+  };
+  await submit(new Form('dialog'));
   assert.equal(toast.hidden, true);
-  assert.equal(forms[0].dataset.submitting, undefined);
-  forms[1].dispatchEvent(new Event('submit', {cancelable:true}));
+  const form=new Form('post');
+  const pending=submit(form);
   assert.equal(toast.hidden, false);
-  assert.equal(forms[1].dataset.submitting, '1');
+  assert.equal(button.disabled,true);
+  await submit(form);
+  assert.equal(requests.length,1);
+  expire();
+  await pending;
+  assert.equal(toast.hidden,true);
+  assert.equal(button.disabled,false);
+  assert.match(messages[0].message,/Penyimpanan belum bisa dipastikan/);
+  await submit(form);
+  assert.equal(requests[0].headers['X-Lotus-Submission'],requests[1].headers['X-Lotus-Submission']);
+  assert.deepEqual(redirects,['/saved']);
 });
 
 test('disabling unsubscribes only after server removal succeeds', async () => {
