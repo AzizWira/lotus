@@ -58,7 +58,7 @@
             </select>
         </div>
         <x-image-upload id="proof-gallery-files" label="Foto proof" name="images[]" accept="image/*"
-            :help="'Maksimal '.\App\Support\Lotus::PROOF_UPLOAD_LIMIT.' foto per unggahan, 5 MB per foto.'"
+            :help="'Buka pemilih lagi untuk menambah foto. Maksimal '.\App\Support\Lotus::PROOF_UPLOAD_LIMIT.' foto, 5 MB per foto.'"
             :data-proof-gallery-files="\App\Support\Lotus::PROOF_UPLOAD_LIMIT" multiple required/>
     </div>
     <div class="proof-upload-previews" data-proof-gallery-captions data-previous-captions="{{ json_encode(old('captions', [])) }}" hidden></div>

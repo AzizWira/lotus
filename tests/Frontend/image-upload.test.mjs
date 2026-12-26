@@ -10,15 +10,25 @@ class Node extends EventTarget {
   children = [];
   files = [];
   controls = {};
-  append(...children) { this.children.push(...children); }
+  append(...children) {
+    this.children.push(...children);
+    for (const child of children) child.parent = this;
+  }
   replaceChildren() { this.children = []; }
+  remove() { this.parent.children = this.parent.children.filter(child => child !== this); }
+  setAttribute(name, value) { this[name] = value; }
+  focus() {}
   querySelector(selector) { return this.controls[selector] ?? null; }
   querySelectorAll() { return []; }
   removeAttribute(name) { delete this[name]; }
-  setCustomValidity(value) { this.validationMessage = value; }
 }
 
-test('shows new image previews and keeps bulk captions matched to the selected files', () => {
+class FileTransfer {
+  files = [];
+  items = {add: file => this.files.push(file)};
+}
+
+test('appends gallery files, keeps captions, and lets users remove individual photos', () => {
   const single = new Node();
   const singleInput = new Node();
   const singlePreview = new Node();
@@ -41,6 +51,7 @@ test('shows new image previews and keeps bulk captions matched to the selected f
   const revoked = [];
   vm.runInNewContext(source, {
     window: {addEventListener() {}},
+    DataTransfer: FileTransfer,
     document: {
       addEventListener() {},
       querySelector: selector => selector === '[data-proof-gallery-files]' ? bulkInput : null,
@@ -63,8 +74,22 @@ test('shows new image previews and keeps bulk captions matched to the selected f
   assert.equal(captions.children[1].children[2].children[1].name, 'captions[]');
   assert.equal(bulkFilename.textContent, '2 foto dipilih');
 
-  bulkInput.files = [];
+  const firstCaption = captions.children[0].children[2].children[1];
+  firstCaption.value = 'Keterangan tetap disimpan';
+  bulkInput.files = [{name:'third.png'}];
   bulkInput.dispatchEvent(new Event('change'));
-  assert.equal(captions.hidden, true);
-  assert.deepEqual(revoked, ['blob:first.png', 'blob:second.png']);
+  assert.deepEqual(bulkInput.files.map(file => file.name), ['first.png', 'second.png', 'third.png']);
+  assert.equal(captions.children[0].children[2].children[1].value, 'Keterangan tetap disimpan');
+  assert.equal(captions.children[2].children[0].src, 'blob:third.png');
+
+  bulkInput.files = Array.from({length:8}, (_, index) => ({name:`extra-${index}.png`}));
+  bulkInput.dispatchEvent(new Event('change'));
+  assert.equal(bulkInput.files.length, 3);
+  assert.match(bulkFilename.textContent, /3 foto sebelumnya tetap dipilih/);
+
+  captions.children[1].children[3].dispatchEvent(new Event('click'));
+  assert.deepEqual(bulkInput.files.map(file => file.name), ['first.png', 'third.png']);
+  assert.equal(captions.children[1].children[0].alt, 'Preview foto 2');
+  assert.equal(captions.children[0].children[2].children[1].value, 'Keterangan tetap disimpan');
+  assert.deepEqual(revoked, ['blob:second.png']);
 });

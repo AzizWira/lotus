@@ -526,48 +526,76 @@
     const selection=q('[data-image-filename]',galleryFiles.closest('[data-image-upload]'));
     const limit=Number(galleryFiles.dataset.proofGalleryFiles);
     let previousCaptions=JSON.parse(captions.dataset.previousCaptions);
-    let previewUrls=[];
+    const selected=new Map();
+    let nextId=0;
+
+    const syncSelection=(message='')=>{
+      const transfer=new DataTransfer();
+      let index=0;
+      for(const {file,labelText,thumbnail} of selected.values()){
+        transfer.items.add(file);
+        index++;
+        labelText.textContent=`Keterangan foto ${index}`;
+        thumbnail.alt=`Preview foto ${index}`;
+      }
+      galleryFiles.files=transfer.files;
+      captions.hidden=selected.size===0;
+      selection.textContent=message || (selected.size ? `${selected.size} foto dipilih` : 'Belum ada file dipilih');
+      refreshRequiredMarks(captions);
+    };
 
     galleryFiles.addEventListener('change',()=>{
-      previewUrls.forEach(url=>URL.revokeObjectURL(url));
-      previewUrls=[];
-      const files=[...galleryFiles.files];
-      const error=files.length>limit ? `Pilih maksimal ${limit} foto per unggahan.` : '';
-      galleryFiles.setCustomValidity(error);
-      captions.replaceChildren();
-      captions.hidden=files.length===0 || Boolean(error);
-      selection.textContent=error || (files.length ? `${files.length} foto dipilih` : 'Belum ada file dipilih');
-      if(captions.hidden) return;
-
-      files.forEach((file,index)=>{
+      const additions=new Map();
+      for(const file of galleryFiles.files){
+        const key=JSON.stringify([file.name,file.size,file.lastModified,file.type]);
+        if(!selected.has(key)) additions.set(key,file);
+      }
+      if(selected.size+additions.size>limit){
+        syncSelection(`Maksimal ${limit} foto. ${selected.size} foto sebelumnya tetap dipilih.`);
+        return;
+      }
+      for(const [key,file] of additions){
         const card=document.createElement('article');
-        card.className='proof-upload-preview';
+        card.className='proof-photo-card';
         const thumbnail=document.createElement('img');
         const url=URL.createObjectURL(file);
-        previewUrls.push(url);
         thumbnail.src=url;
-        thumbnail.alt=`Preview foto ${index+1}`;
         const filename=document.createElement('p');
         filename.className='small muted';
         filename.textContent=file.name;
         const field=document.createElement('div');
         field.className='field';
         const label=document.createElement('label');
+        const labelText=document.createElement('span');
         const caption=document.createElement('input');
-        caption.id=`proof-gallery-caption-${index}`;
+        caption.id=`proof-gallery-caption-${nextId++}`;
         caption.name='captions[]';
         caption.className='input';
         caption.maxLength=500;
         caption.required=true;
-        caption.value=previousCaptions?.[index] ?? '';
+        caption.value=previousCaptions?.[selected.size] ?? '';
         label.htmlFor=caption.id;
-        label.textContent=`Keterangan foto ${index+1}`;
+        label.append(labelText);
         field.append(label,caption);
-        card.append(thumbnail,filename,field);
+        const remove=document.createElement('button');
+        remove.type='button';
+        remove.className='proof-photo-remove';
+        remove.textContent='×';
+        remove.setAttribute('aria-label',`Lepas ${file.name}`);
+        remove.title='Lepas foto';
+        remove.addEventListener('click',()=>{
+          selected.delete(key);
+          URL.revokeObjectURL(url);
+          card.remove();
+          syncSelection();
+          galleryFiles.focus();
+        });
+        card.append(thumbnail,filename,field,remove);
         captions.append(card);
-      });
+        selected.set(key,{file,labelText,thumbnail});
+      }
       previousCaptions=[];
-      refreshRequiredMarks(captions);
+      syncSelection();
     });
   }
 

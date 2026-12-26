@@ -10,7 +10,7 @@
         <input class="image-picker-input" id="{{ $id }}" type="file" name="{{ $name }}" accept="{{ $accept }}"
             aria-labelledby="{{ $id }}-label" @if($help) aria-describedby="{{ $id }}-help" @endif
             @required($required) @if($multiple) multiple @endif {{ $attributes }}>
-        <label class="image-picker-button" for="{{ $id }}">{{ $current ? 'Pilih gambar pengganti' : 'Pilih foto' }}</label>
+        <label class="image-picker-button" for="{{ $id }}">{{ $multiple ? 'Pilih atau tambah foto' : ($current ? 'Pilih gambar pengganti' : 'Pilih foto') }}</label>
         <span class="small muted image-picker-status" data-image-filename aria-live="polite">Belum ada file dipilih</span>
     </div>
     @if($help)<div class="help" id="{{ $id }}-help">{{ $help }}</div>@endif
