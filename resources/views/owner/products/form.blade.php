@@ -39,7 +39,7 @@
     </div>
 @endif
 
-<form class="card" method="post" enctype="multipart/form-data" action="{{ $product->exists ? route('owner.products.update', $product) : route('owner.products.store') }}">
+<form class="card content-editor" method="post" enctype="multipart/form-data" action="{{ $product->exists ? route('owner.products.update', $product) : route('owner.products.store') }}">
     @csrf
     @if($product->exists)
         @method('put')
@@ -68,10 +68,7 @@
                 @endforeach
             </select>
         </div>
-        <div class="field">
-            <label>Foto</label>
-            <input class="input" type="file" name="image" accept="image/jpeg,image/png,image/webp">
-        </div>
+        <x-image-upload id="product-photo" label="Foto produk" :path="$product->image_path" help="JPG, PNG, atau WebP. Maksimal 5 MB."/>
         <div class="field full">
             <label>Deskripsi</label>
             <textarea class="textarea" name="description" placeholder="Deskripsi singkat produk">{{ old('description', $product->description) }}</textarea>

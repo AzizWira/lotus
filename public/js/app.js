@@ -112,7 +112,7 @@
     qa('input[required],select[required],textarea[required]',root).forEach(control=>{
       if(control.type==='hidden') return;
       const field=control.closest('.field');
-      const label=field?.querySelector('label') || control.closest('label') || (control.id ? q(`label[for="${CSS.escape(control.id)}"]`, root) : null);
+      const label=field?.querySelector('[data-field-label],label') || control.closest('label') || (control.id ? q(`label[for="${CSS.escape(control.id)}"]`, root) : null);
       if(!label || label.querySelector('.required-star')) return;
       const star=document.createElement('span');
       star.className='required-star';
@@ -124,7 +124,7 @@
   };
 
   const controlLabel=control=>{
-    const label=control.closest('.field')?.querySelector('label') || control.closest('label') || (control.id ? q(`label[for="${CSS.escape(control.id)}"]`) : null);
+    const label=control.closest('.field')?.querySelector('[data-field-label],label') || control.closest('label') || (control.id ? q(`label[for="${CSS.escape(control.id)}"]`) : null);
     return (label?.childNodes?.[0]?.textContent||label?.textContent||control.getAttribute('aria-label')||control.name||'Field').replace('*','').trim();
   };
 
@@ -499,40 +499,59 @@
   });
 
 
-  // Semua input gambar mendapat preview otomatis.
-  qa('input[type="file"][accept*="image"]').forEach(input=>{
-    if(input.hasAttribute('data-proof-input') || input.hasAttribute('data-proof-gallery-files')) return;
-    let preview=input.parentElement?.querySelector('[data-image-preview]');
-    if(!preview){preview=document.createElement('div');preview.className='image-input-preview';preview.dataset.imagePreview='1';preview.hidden=true;input.insertAdjacentElement('afterend',preview);}
-    let objectUrl=null;
-    input.addEventListener('change',()=>{
-      if(objectUrl){URL.revokeObjectURL(objectUrl);objectUrl=null;}
-      preview.replaceChildren();const file=input.files?.[0];
-      if(!file){preview.hidden=true;return;}
-      if(!file.type.startsWith('image/')){preview.hidden=true;return;}
-      objectUrl=URL.createObjectURL(file);const img=document.createElement('img');img.src=objectUrl;img.alt='Preview gambar';preview.append(img);preview.hidden=false;
-    });
+  qa('[data-image-upload]').forEach(uploader=>{
+    const input=q('input[type="file"]',uploader);
+    const preview=q('[data-image-preview]',uploader);
+    if(!preview) return;
+
+    const image=q('img',preview);
+    const filename=q('[data-image-filename]',uploader);
+    let objectUrl;
+    const syncPreview=()=>{
+      if(objectUrl) URL.revokeObjectURL(objectUrl);
+      const file=input.files[0];
+      filename.textContent=file?.name || 'Belum ada file dipilih';
+      objectUrl=file ? URL.createObjectURL(file) : null;
+      preview.hidden=!objectUrl;
+      if(objectUrl) image.src=objectUrl;
+      else image.removeAttribute('src');
+    };
+    input.addEventListener('change',syncPreview);
+    syncPreview();
   });
 
   const galleryFiles=q('[data-proof-gallery-files]');
   if(galleryFiles){
     const captions=q('[data-proof-gallery-captions]',galleryFiles.form);
-    const selection=q('[data-proof-gallery-selection]',galleryFiles.form);
+    const selection=q('[data-image-filename]',galleryFiles.closest('[data-image-upload]'));
     const limit=Number(galleryFiles.dataset.proofGalleryFiles);
     let previousCaptions=JSON.parse(captions.dataset.previousCaptions);
+    let previewUrls=[];
 
     galleryFiles.addEventListener('change',()=>{
+      previewUrls.forEach(url=>URL.revokeObjectURL(url));
+      previewUrls=[];
       const files=[...galleryFiles.files];
       const error=files.length>limit ? `Pilih maksimal ${limit} foto per unggahan.` : '';
       galleryFiles.setCustomValidity(error);
       captions.replaceChildren();
       captions.hidden=files.length===0 || Boolean(error);
-      selection.textContent=error || (files.length ? `${files.length} foto dipilih. Isi keterangan untuk setiap foto.` : '');
+      selection.textContent=error || (files.length ? `${files.length} foto dipilih` : 'Belum ada file dipilih');
       if(captions.hidden) return;
 
       files.forEach((file,index)=>{
+        const card=document.createElement('article');
+        card.className='proof-upload-preview';
+        const thumbnail=document.createElement('img');
+        const url=URL.createObjectURL(file);
+        previewUrls.push(url);
+        thumbnail.src=url;
+        thumbnail.alt=`Preview foto ${index+1}`;
+        const filename=document.createElement('p');
+        filename.className='small muted';
+        filename.textContent=file.name;
         const field=document.createElement('div');
-        field.className='field full';
+        field.className='field';
         const label=document.createElement('label');
         const caption=document.createElement('input');
         caption.id=`proof-gallery-caption-${index}`;
@@ -542,9 +561,10 @@
         caption.required=true;
         caption.value=previousCaptions?.[index] ?? '';
         label.htmlFor=caption.id;
-        label.textContent=`Keterangan foto ${index+1} (${file.name})`;
+        label.textContent=`Keterangan foto ${index+1}`;
         field.append(label,caption);
-        captions.append(field);
+        card.append(thumbnail,filename,field);
+        captions.append(card);
       });
       previousCaptions=[];
       refreshRequiredMarks(captions);

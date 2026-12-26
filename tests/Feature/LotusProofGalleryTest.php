@@ -30,6 +30,13 @@ class LotusProofGalleryTest extends TestCase
         $this->assertNotSame($proofs[0]->image_path, $proofs[1]->image_path);
         Storage::disk('public')->assertExists($proofs->pluck('image_path')->all());
 
+        $this->get(route('owner.lotus.content'))->assertOk()
+            ->assertSee('data-proof-gallery-captions', false)
+            ->assertSee('name="images[]"', false)
+            ->assertSee(' multiple', false)
+            ->assertSee(Storage::disk('public')->url($proofs[0]->image_path))
+            ->assertSee(Storage::disk('public')->url($proofs[1]->image_path));
+
         $this->get(route('lotus.proof', ['stage' => 'cn']))->assertOk()
             ->assertSee('Kiriman pertama')->assertSee('Kiriman kedua');
         $this->get(route('lotus.proof', ['stage' => 'ina']))->assertOk()
