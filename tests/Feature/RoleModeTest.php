@@ -34,7 +34,9 @@ class RoleModeTest extends TestCase
         $this->actingAs($member)
             ->withSession(['acting_as' => 'customer'])
             ->get(route('customer.dashboard'))
-            ->assertOk();
+            ->assertOk()
+            ->assertSee('class="mobile-mode-switch" href="'.route('auth.mode').'"', false)
+            ->assertSee('Customer aktif');
 
         $this->actingAs($member)
             ->withSession(['acting_as' => 'customer'])
@@ -44,7 +46,9 @@ class RoleModeTest extends TestCase
         $this->actingAs($member)
             ->withSession(['acting_as' => 'admin'])
             ->get(route('owner.dashboard'))
-            ->assertOk();
+            ->assertOk()
+            ->assertSee('class="mobile-mode-switch" href="'.route('auth.mode').'"', false)
+            ->assertSee('Admin aktif');
 
         $this->actingAs($member)
             ->withSession(['acting_as' => 'admin'])

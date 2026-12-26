@@ -46,7 +46,11 @@
 
 <body>
 @php
-    $accountMode = auth()->user()?->currentMode();
+    $account = auth()->user();
+    $accountMode = $account?->currentMode();
+    $canSwitchMode = $account?->active && $account->canAccessAdmin() && !$account->isOwner()
+        && in_array($accountMode, ['admin', 'customer'], true);
+    $modeLabel = $accountMode === 'admin' ? 'Admin' : 'Customer';
     $accountRoute = match ($accountMode) {
         'owner', 'admin' => 'owner.dashboard',
         'customer' => 'customer.dashboard',
@@ -86,6 +90,12 @@
                 @if($accountMode !== 'unselected')
                     <a class="{{ request()->routeIs('customer.*') || request()->routeIs('owner.*') ? 'active' : '' }}" href="{{ route($accountRoute) }}">Dashboard</a>
                 @endif
+                @if($canSwitchMode)
+                    <a class="mobile-mode-switch" href="{{ route('auth.mode') }}">
+                        <span>Ganti mode</span>
+                        <span class="mobile-mode-current">{{ $modeLabel }} aktif</span>
+                    </a>
+                @endif
             @endauth
 
             <details class="lotus-menu">
@@ -112,8 +122,8 @@
                     aria-label="Notifikasi" title="Notifikasi" @if(request()->routeIs('notifications')) aria-current="page" @endif>
                     <x-encoer-icon name="bell"/>
                 </a>
-                @if(auth()->user()->canAccessAdmin() && !auth()->user()->isOwner() && in_array(session('acting_as'), ['admin', 'customer'], true))
-                    <a class="btn btn-soft mode-switch" href="{{ route('auth.mode') }}">Mode: {{ auth()->user()->isStaff() ? 'Admin' : 'Customer' }}</a>
+                @if($canSwitchMode)
+                    <a class="btn btn-soft mode-switch" href="{{ route('auth.mode') }}">Mode: {{ $modeLabel }}</a>
                 @endif
                 <form method="post" action="{{ route('logout') }}" data-confirm="Keluar dari akun? Perubahan pada form yang belum disimpan akan hilang." data-no-dirty-guard>
                     @csrf

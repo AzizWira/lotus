@@ -31,7 +31,7 @@ body{background:#fcf9f5 url('/images/pattern.svg');font-family:'DM Sans',sans-se
 .lotus-menu[open] summary {background:#f2e9f6}
 .lotus-menu-panel {position:absolute;right:0;top:calc(100% + 8px);z-index:60;background:#fffdfb;border:1px solid #e8deeb;border-radius:12px;padding:8px;min-width:205px;box-shadow:0 8px 25px #705b4520}
 .lotus-menu-panel a {display:block}
-.mobile-menu-heading,.mobile-policy-links {display:none}
+.mobile-menu-heading,.mobile-policy-links,.mobile-mode-switch {display:none}
 .lotus-location-links {margin-top:12px}
 .hero-editorial h1 {font-family:'Mali','DM Sans',sans-serif;font-weight:700;letter-spacing:-.065em;font-size:clamp(40px,5.2vw,72px);line-height:1.15}
 .hero-editorial h1 em {font-style:normal;font-weight:700;color:#86639a}
@@ -44,6 +44,9 @@ body{background:#fcf9f5 url('/images/pattern.svg');font-family:'DM Sans',sans-se
   .topbar .navlinks {top:100%;max-height:calc(100dvh - 160px);overflow:auto;gap:4px;justify-content:flex-start}
   .mobile-policy-links {display:grid;gap:4px;border-top:1px solid var(--line);margin-top:4px;padding-top:6px}
   .mobile-menu-heading {display:block;padding:6px 12px;color:#745a6c;font-size:.72rem;font-weight:700}
+  .topbar .nav-actions .mode-switch {display:none}
+  .topbar .navlinks .mobile-mode-switch {display:flex;align-items:center;justify-content:space-between;gap:8px;min-height:44px;padding:8px 12px;border-radius:9px;background:#f2e9f6;color:#735083}
+  .mobile-mode-current {font-size:.72rem}
 }
 @media(max-width:760px) {
   .topbar .nav-actions .nav-notifications {display:none}
