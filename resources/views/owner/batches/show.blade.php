@@ -228,8 +228,8 @@
             </div>
 
             <div class="field">
-                <label>Username (opsional)</label>
-                <input class="input" name="customer_username" value="{{ old('customer_username') }}" maxlength="100">
+                <label for="manual-customer-username">Username X (opsional)</label>
+                <input id="manual-customer-username" class="input" name="customer_username" value="{{ old('customer_username') }}" maxlength="100">
             </div>
 
             <div class="field">
