@@ -10,6 +10,7 @@ use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Storage;
 use Illuminate\Support\Str;
+use Illuminate\Validation\Rule;
 use Illuminate\Validation\ValidationException;
 
 class ProductController extends Controller
@@ -17,10 +18,11 @@ class ProductController extends Controller
     public function index(Request $request)
     {
         $type = $request->query('type');
-        if ($type !== null && $type !== '' && !in_array($type, ['po', 'ready'], true)) {
+        if ($type !== null && $type !== '' && !in_array($type, [...array_keys(Product::TYPE_OPTIONS), 'ready'], true)) {
             abort(422, 'Filter jenis produk tidak valid.');
         }
 
+        $stockLocation = is_string($type) ? (Product::STOCK_LOCATIONS[$type] ?? null) : null;
         $query = Search::term($request->query('q'));
 
         $products = Product::with(['country', 'variants', 'preorder'])
@@ -33,7 +35,8 @@ class ProductController extends Controller
                         ->orWhere('sku', 'like', '%' . $query . '%')
                         ->orWhere('source_label', 'like', '%' . $query . '%'));
             }))
-            ->when($type, fn ($q) => $q->where('type', $type))
+            ->when($type, fn ($q) => $q->where('type', $stockLocation ? 'ready' : $type))
+            ->when($stockLocation, fn ($q) => $q->where('ready_location', $stockLocation))
             ->latest()
             ->paginate(\App\Support\Listing::perPage($request, 20))
             ->withQueryString();
@@ -67,7 +70,8 @@ class ProductController extends Controller
                     'name' => trim($data['name']),
                     'slug' => Str::slug($data['name']) . '-' . strtolower(Str::random(5)),
                     'description' => $data['description'] ?? null,
-                    'item_fee_idr' => $data['item_fee_idr'],
+                    'item_fee_idr' => (int) ($data['item_fee_idr'] ?? 0),
+                    'estimated_tax_idr' => $data['estimated_tax_idr'] ?? null,
                     'free_shipping' => $data['free_shipping'],
                     'ems_tax' => $data['ems_tax'],
                     'tax_status' => $data['tax_status'],
@@ -136,7 +140,8 @@ class ProductController extends Controller
                     'type' => $data['type'],
                     'name' => trim($data['name']),
                     'description' => $data['description'] ?? null,
-                    'item_fee_idr' => $data['item_fee_idr'],
+                    'item_fee_idr' => array_key_exists('item_fee_idr', $data) ? (int) $data['item_fee_idr'] : $product->item_fee_idr,
+                    'estimated_tax_idr' => array_key_exists('estimated_tax_idr', $data) ? $data['estimated_tax_idr'] : $product->estimated_tax_idr,
                     'free_shipping' => $data['free_shipping'],
                     'ems_tax' => $data['ems_tax'],
                     'tax_status' => $data['tax_status'],
@@ -322,16 +327,13 @@ class ProductController extends Controller
             $request->merge(['tax_status' => 'excluded']);
         }
 
-        if ($request->input('ready_location') === 'PO') {
-            $request->merge(['type' => 'po']);
-        }
-
         $data = $request->validate([
             'country_id' => ['required', 'exists:countries,id'],
-            'type' => ['required', 'in:po,ready'],
+            'type' => ['required', Rule::in([...array_keys(Product::TYPE_OPTIONS), 'ready'])],
             'name' => ['required', 'string', 'max:180'],
             'description' => ['nullable', 'string', 'max:5000'],
             'item_fee_idr' => ['nullable', 'integer', 'min:0', 'max:999999999'],
+            'estimated_tax_idr' => ['nullable', 'integer', 'min:0', 'max:999999999'],
             'free_shipping' => ['nullable', 'boolean'],
             'tax_status' => ['required', 'in:included_estimate,excluded'],
             'apply_fansign' => ['nullable', 'boolean'],
@@ -350,6 +352,14 @@ class ProductController extends Controller
             'open_at' => ['nullable', 'date'],
             'close_at' => ['nullable', 'date'],
         ]);
+
+        $stockLocation = Product::STOCK_LOCATIONS[$data['type']] ?? null;
+        if ($stockLocation) {
+            $data['type'] = 'ready';
+            $data['ready_location'] = $stockLocation;
+        } elseif (($data['ready_location'] ?? null) === 'PO') {
+            $data['type'] = 'po';
+        }
 
         if ($product && ((int) $data['country_id'] !== $product->country_id || $data['type'] !== $product->type)) {
             $used = OrderItem::where('product_id', $product->id)
@@ -382,7 +392,6 @@ class ProductController extends Controller
 
 
         $data['active'] = $request->boolean('active');
-        $data['item_fee_idr'] = (int) ($data['item_fee_idr'] ?? 0);
         $data['free_shipping'] = $request->boolean('free_shipping');
         $data['ems_tax'] = ($data['tax_status'] ?? 'excluded') === 'included_estimate';
         $data['apply_fansign'] = $request->boolean('apply_fansign');

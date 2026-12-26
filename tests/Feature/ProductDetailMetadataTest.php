@@ -11,7 +11,7 @@ class ProductDetailMetadataTest extends TestCase
 {
     use RefreshDatabase;
 
-    public function test_product_detail_shows_source_weight_rate_fee_and_full_price(): void
+    public function test_product_detail_shows_source_weight_rate_tax_estimate_and_full_price(): void
     {
         $country = Country::create([
             'code' => 'KR',
@@ -30,6 +30,7 @@ class ProductDetailMetadataTest extends TestCase
             'slug' => 'enhypen-demo',
             'active' => true,
             'item_fee_idr' => 12500,
+            'estimated_tax_idr' => 15000,
             'ems_tax' => true,
             'apply_fansign' => true,
             'location_note' => 'Sidoarjo, Jawa Timur',
@@ -55,7 +56,9 @@ class ProductDetailMetadataTest extends TestCase
             ->assertSee('Korean Web')
             ->assertSee('300gr')
             ->assertSee('Rate aktif:')
-            ->assertSee('12.500')
+            ->assertSee('Estimasi Tax per barang')
+            ->assertSee('Rp15.000')
+            ->assertDontSee('Fee per barang')
             ->assertSee('Rp330.000')->assertDontSee('DP Rp250.000')
             ->assertSee('₩', false);
     }

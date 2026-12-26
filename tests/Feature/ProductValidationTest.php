@@ -4,6 +4,7 @@ namespace Tests\Feature;
 
 use App\Models\{Country, Product, User};
 use Illuminate\Foundation\Testing\RefreshDatabase;
+use Illuminate\Support\Facades\Notification;
 use Tests\TestCase;
 
 class ProductValidationTest extends TestCase
@@ -72,6 +73,49 @@ class ProductValidationTest extends TestCase
 
         $response->assertSessionHasErrors('stock');
         $this->assertDatabaseCount('product_variants', 0);
+    }
+
+    public function test_ready_stock_locations_do_not_require_po_dates_and_tax_estimate_is_informational(): void
+    {
+        Notification::fake();
+        $owner = $this->owner();
+        $country = $this->country();
+        $this->actingAs($owner);
+
+        foreach (['ready_cn' => 'CN', 'ready_ina' => 'INA'] as $type => $location) {
+            $name = 'Ready Stock ' . $location;
+            $this->post(route('owner.products.store'), [
+                'name' => $name, 'country_id' => $country->id, 'type' => $type,
+                'estimated_tax_idr' => 15000, 'active' => 1,
+            ])->assertSessionHasNoErrors();
+
+            $product = Product::where('name', $name)->sole();
+            $this->assertSame('ready', $product->type);
+            $this->assertSame($location, $product->ready_location);
+            $this->assertNull($product->preorder);
+            $this->get(route('catalog.show', $product))->assertOk()
+                ->assertSee($name)->assertSee('Rp15.000')->assertDontSee('Close PO:');
+        }
+
+        $product = Product::where('ready_location', 'CN')->sole();
+        $product->update(['item_fee_idr' => 1000]);
+        $this->put(route('owner.products.update', $product), [
+            'name' => $product->name, 'country_id' => $country->id, 'type' => 'ready_cn',
+            'estimated_tax_idr' => 17000, 'active' => 1,
+        ])->assertSessionHasNoErrors();
+        $this->assertSame(1000, $product->refresh()->item_fee_idr);
+        $this->assertSame(17000, $product->estimated_tax_idr);
+
+        $this->post(route('owner.products.variant', $product), [
+            'name' => 'Default', 'price_foreign' => 10000, 'stock' => 2,
+        ])->assertSessionHasNoErrors();
+        $variant = $product->variants()->sole();
+        $customer = User::factory()->create(['role' => 'customer', 'active' => true]);
+        $this->actingAs($customer)->withSession(['acting_as' => 'customer', 'cart' => [$variant->id => 1]])
+            ->post(route('checkout.store'), ['agree' => 1])
+            ->assertRedirect(route('customer.orders.index'));
+        $this->assertDatabaseHas('invoices', ['customer_id' => $customer->id, 'amount' => 121000]);
+        $this->assertSame(1, $variant->refresh()->stock);
     }
 
     private function owner(): User

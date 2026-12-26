@@ -14,8 +14,10 @@
     <input class="input" name="q" value="{{ request('q') }}" placeholder="Cari produk">
     <select class="select" name="type">
         <option value="">Semua</option>
-        <option value="po" @selected(request('type') === 'po')>PO</option>
-        <option value="ready" @selected(request('type') === 'ready')>Ready Stock</option>
+        @foreach(\App\Models\Product::TYPE_OPTIONS as $value => $label)
+            <option value="{{ $value }}" @selected(request('type') === $value)>{{ $label }}</option>
+        @endforeach
+        <option value="ready" @selected(request('type') === 'ready')>Semua Ready Stock</option>
     </select>
     @include('partials.filter-actions',['submitLabel'=>'Filter'])
 </form>
@@ -27,7 +29,7 @@
                 <th>Produk</th>
                 <th>Jenis</th>
                 <th>Negara</th>
-                <th>Rate / Fee</th>
+                <th>Rate / Estimasi Tax</th>
                 <th>Variasi</th>
                 <th>PO</th>
                 <th>Status</th>
@@ -38,9 +40,15 @@
             @forelse($products as $p)
                 <tr>
                     <td><strong>{{ $p->name }}</strong></td>
-                    <td>{{ strtoupper($p->type) }}</td>
+                    <td>{{ $p->typeLabel() }}</td>
                     <td>{{ $p->country->name }}</td>
-                    <td><strong>{{ rtrim(rtrim(number_format((float)$p->country->rate,4,',','.'),'0'),',') }}</strong><div class="small muted">Fee Rp{{ number_format((int)$p->item_fee_idr,0,',','.') }}{{ $p->free_shipping ? ' · Free Shipping' : '' }}</div></td>
+                    <td>
+                        <strong>{{ rtrim(rtrim(number_format((float)$p->country->rate,4,',','.'),'0'),',') }}</strong>
+                        @if($p->estimated_tax_idr !== null)
+                            <div class="small muted">Estimasi Tax Rp{{ number_format($p->estimated_tax_idr, 0, ',', '.') }}</div>
+                        @endif
+                        @if($p->free_shipping)<div class="small muted">Free Shipping</div>@endif
+                    </td>
                     <td>{{ $p->variants->count() }}</td>
                     <td>
                         @if($p->preorder)

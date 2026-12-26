@@ -2,12 +2,12 @@
 @section('title', $product->exists ? 'Edit Produk' : 'Tambah Produk')
 
 @section('dashboard')
-@php($scheme = $product->payment_scheme ?? [])
+@php($typeOption = old('type', $product->typeOption()))
 <div class="page-head">
     <div>
         <div class="eyebrow">{{ $product->exists ? 'EDIT PRODUK' : 'PRODUK BARU' }}</div>
         <h1>{{ $product->exists ? $product->name : 'Tambah produk' }}</h1>
-        <p class="muted">Atur informasi PO/Ready Stock, fee per barang, dan detail variasi yang ditampilkan ke customer.</p>
+        <p class="muted">Atur jenis produk, estimasi tax, dan variasi yang ditampilkan ke customer.</p>
     </div>
     @if($product->exists)
         <div class="actions">
@@ -54,8 +54,10 @@
         <div class="field">
             <label>Jenis</label>
             <select class="select" name="type" required data-product-type>
-                <option value="po" @selected(old('type', $product->type) === 'po')>PO</option>
-                <option value="ready" @selected(old('type', $product->type) === 'ready')>Ready Stock</option>
+                <option value="" disabled @selected($typeOption === 'ready')>Pilih jenis produk</option>
+                @foreach(\App\Models\Product::TYPE_OPTIONS as $value => $label)
+                    <option value="{{ $value }}" @selected($typeOption === $value)>{{ $label }}</option>
+                @endforeach
             </select>
         </div>
         <div class="field">
@@ -72,17 +74,24 @@
         </div>
         <div class="field full">
             <label>Deskripsi</label>
-            <textarea class="textarea" name="description" placeholder="Deskripsi singkat produk. Tidak perlu memasukkan rate/fee di sini karena akan ditampilkan otomatis.">{{ old('description', $product->description) }}</textarea>
+            <textarea class="textarea" name="description" placeholder="Deskripsi singkat produk">{{ old('description', $product->description) }}</textarea>
         </div>
     </div>
 
-    <div class="form-section-title">Harga & informasi PO</div>
+    <div class="form-section-title">Harga & informasi produk</div>
     <div class="form-grid">
         <div class="field">
-            <label>Fee per barang (Rupiah)</label>
-            <input class="input" type="number" min="0" name="item_fee_idr" value="{{ old('item_fee_idr', $product->item_fee_idr ?? 0) }}" placeholder="Contoh 12500">
-            <div class="help">Ditampilkan bersama rate aktif pada detail produk.</div>
+            <label>Estimasi Tax (Rupiah, opsional)</label>
+            <input class="input" type="number" min="0" max="999999999" name="estimated_tax_idr" value="{{ old('estimated_tax_idr', $product->estimated_tax_idr) }}" placeholder="Contoh 12500">
+            <div class="help">Estimasi per barang yang ditampilkan di detail produk. Pilih Status tax sesuai harga variasi yang kamu pasang.</div>
         </div>
+        @if($product->item_fee_idr > 0)
+            <div class="field">
+                <label>Tambahan harga lama (Rupiah)</label>
+                <input class="input" type="number" min="0" max="999999999" name="item_fee_idr" value="{{ old('item_fee_idr', $product->item_fee_idr) }}">
+                <div class="help">Tambahan yang sudah tersimpan untuk variasi dengan harga mata uang asal.</div>
+            </div>
+        @endif
         <div class="field">
             <label>Lokasi</label>
             <input class="input" name="location_note" value="{{ old('location_note', $product->location_note) }}" placeholder="Contoh: Sidoarjo, Jawa Timur">
@@ -107,26 +116,17 @@
 
     <div class="form-section-title">Periode & pembayaran</div>
     <div class="form-grid">
-        <div class="field">
+        <div class="field" data-po-period @if($typeOption !== 'po') hidden @endif>
             <label>Open PO</label>
-            <input class="input" type="datetime-local" name="open_at" value="{{ old('open_at', $product->preorder?->open_at?->format('Y-m-d\TH:i')) }}">
+            <input class="input" type="datetime-local" name="open_at" @disabled($typeOption !== 'po') value="{{ old('open_at', $product->preorder?->open_at?->format('Y-m-d\TH:i')) }}">
         </div>
-        <div class="field">
+        <div class="field" data-po-period @if($typeOption !== 'po') hidden @endif>
             <label>Close PO</label>
-            <input class="input" type="datetime-local" name="close_at" data-close-po value="{{ old('close_at', $product->preorder?->close_at?->format('Y-m-d\TH:i')) }}">
+            <input class="input" type="datetime-local" name="close_at" data-close-po @disabled($typeOption !== 'po') @required($typeOption === 'po') value="{{ old('close_at', $product->preorder?->close_at?->format('Y-m-d\TH:i')) }}">
         </div>
         <div class="field"><label>Event PO</label><select class="select" name="lotus_event_id"><option value="">Tanpa event</option>@foreach($lotusEvents as $event)<option value="{{ $event->id }}" @selected(old('lotus_event_id',$product->lotus_event_id)==$event->id)>{{ $event->name }}</option>@endforeach</select></div>
 <div class="field"><label>Fandom</label><select class="select" name="fandom"><option value="">Pilih fandom</option>@foreach(\App\Support\Lotus::FANDOMS as $value)<option @selected(old('fandom',$product->fandom)===$value)>{{ $value }}</option>@endforeach</select></div>
 <div class="field"><label>Merchandise</label><select class="select" name="merch_type"><option value="">Pilih jenis</option>@foreach(\App\Support\Lotus::MERCH as $value=>$label)<option value="{{ $value }}" @selected(old('merch_type',$product->merch_type)===$value)>{{ $label }}</option>@endforeach</select></div>
-        <div class="field">
-            <label for="product-location">Pre-order atau lokasi stok</label>
-            <select id="product-location" class="select" name="ready_location" data-product-location>
-                <option value="">Pilih lokasi</option>
-                @foreach(\App\Support\Lotus::CATALOG_LOCATIONS as $value => $label)
-                    <option value="{{ $value }}" @selected(old('ready_location', ($product->type ?? 'po') === 'po' ? 'PO' : $product->ready_location) === $value)>{{ $label }}</option>
-                @endforeach
-            </select>
-        </div>
 <label class="invoice-check"><input type="checkbox" name="benefit_required" value="1" @checked(old('benefit_required',$product->benefit_required))> Benefit + Batch wajib saat checkout</label>
 <p class="small muted">Payment 1 sebesar harga barang penuh dengan batas upload bukti dua jam sejak checkout.</p>
         <div class="field full">

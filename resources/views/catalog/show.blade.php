@@ -11,7 +11,7 @@
 
         <div class="product-detail-copy">
             <div class="status-line">
-                <span class="badge">{{ strtoupper($product->type) }}</span>
+                <span class="badge">{{ $product->typeLabel() }}</span>
                 <span class="badge gray">{{ $product->country->name }}</span>
                 @if($product->free_shipping)<span class="badge ok">Free Shipping</span>@endif
             </div>
@@ -26,7 +26,9 @@
 
             <div class="product-rate-panel">
                 <div><strong>Rate aktif:</strong> {{ rtrim(rtrim(number_format((float)$product->country->rate, 4, ',', '.'), '0'), ',') }} <span class="small muted">({{ $product->country->moneySymbol() }} {{ $product->country->currency_code }})</span></div>
-                <div><strong>Fee per barang:</strong> Rp{{ number_format((int)$product->item_fee_idr, 0, ',', '.') }}</div>
+                @if($product->estimated_tax_idr !== null)
+                    <div><strong>Estimasi Tax per barang:</strong> Rp{{ number_format($product->estimated_tax_idr, 0, ',', '.') }}</div>
+                @endif
             </div>
 
             @php
