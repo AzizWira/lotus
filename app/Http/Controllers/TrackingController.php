@@ -8,6 +8,14 @@ use Illuminate\Http\Request;
 
 class TrackingController extends Controller
 {
+    public function show(Shipment $shipment)
+    {
+        abort_unless($shipment->visible_publicly && !$shipment->isBatchTracking(), 404);
+        $shipment->load('statusHistories');
+
+        return view('tracking-detail', compact('shipment'));
+    }
+
     public function index(Request $request)
     {
         $data = $request->validate([

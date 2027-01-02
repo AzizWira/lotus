@@ -15,6 +15,7 @@ Route::get('/shop/{product:slug}', [CatalogController::class,'show'])->name('cat
 Route::get('/calculator', [CalculatorController::class,'index'])->name('calculator');
 Route::post('/calculator', [CalculatorController::class,'calculate'])->name('calculator.calculate');
 Route::get('/tracking', [TrackingController::class,'index'])->name('tracking');
+Route::get('/tracking/{shipment}', [TrackingController::class,'show'])->name('tracking.show');
 
 Route::middleware('guest')->group(function(){
     Route::get('/login',[AuthController::class,'showLogin'])->name('login');
@@ -110,7 +111,10 @@ Route::prefix('owner')->name('owner.')->middleware(['auth','verified','role:owne
     Route::put('/customers/{customer}',[Owner\CustomerController::class,'update'])->name('customers.update');
     Route::post('/customers/{customer}/toggle',[Owner\CustomerController::class,'toggle'])->name('customers.toggle');
     Route::delete('/customers/{customer}',[Owner\CustomerController::class,'destroy'])->name('customers.destroy');
-    Route::post('/customers/{customer}/merge',[Owner\CustomerController::class,'merge'])->name('customers.merge');
+    Route::post('/customers/{customer}/merge',[Owner\CustomerMergeController::class,'store'])->name('customers.merge');
+    Route::get('/customer-merges/{merge}',[Owner\CustomerMergeController::class,'show'])->name('customer-merges.show');
+    Route::post('/customer-merges/{merge}/cancel',[Owner\CustomerMergeController::class,'cancel'])->name('customer-merges.cancel');
+    Route::post('/customer-merges/{merge}/complete',[Owner\CustomerMergeController::class,'complete'])->name('customer-merges.complete');
 
     Route::get('/payments',[Owner\PaymentController::class,'index'])->name('payments.index');
     Route::get('/payments/{payment}',[Owner\PaymentController::class,'show'])->name('payments.show');
@@ -164,6 +168,7 @@ Route::prefix('owner')->name('owner.')->middleware(['auth','verified','role:owne
     Route::get('/batches/{batch}',[Owner\BatchController::class,'show'])->name('batches.show');
     Route::patch('/batches/{batch}/status',[Owner\BatchController::class,'updateStatus'])->name('batches.status');
     Route::get('/tracking',[Owner\TrackingController::class,'index'])->name('tracking.index');
+    Route::get('/tracking/{shipment}/edit',[Owner\TrackingController::class,'edit'])->name('tracking.edit');
     Route::post('/tracking',[Owner\TrackingController::class,'store'])->name('tracking.store');
     Route::patch('/tracking/{shipment}',[Owner\TrackingController::class,'update'])->name('tracking.update');
     Route::delete('/tracking/{shipment}',[Owner\TrackingController::class,'destroy'])->name('tracking.destroy');

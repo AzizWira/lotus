@@ -32,4 +32,26 @@ class Shipment extends Model
     {
         return $this->belongsTo(Country::class);
     }
+
+    public function isBatchTracking(): bool
+    {
+        return $this->source_type === 'batch' && $this->source_id !== null;
+    }
+
+    public function statusHistories()
+    {
+        return $this->hasMany(StatusHistory::class, 'entity_id')->where('entity_type', 'shipment')
+            ->orderBy('changed_at')->orderBy('id');
+    }
+
+    public function recordStatusChange(?string $previous, int $actor): void
+    {
+        $this->statusHistories()->create([
+            'entity_type' => 'shipment',
+            'from_status' => $previous,
+            'to_status' => $this->status,
+            'changed_at' => now(),
+            'changed_by' => $actor,
+        ]);
+    }
 }

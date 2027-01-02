@@ -6,7 +6,7 @@
 <section class="country-ribbon"><span>YOUR NEXT HAPPY MAIL</span><span>Korea Selatan</span><i></i><span>Jepang</span><i></i><span>China</span><i></i><span>Thailand</span><i></i><span>Amerika Serikat</span></section>
 <section class="container encoer-section"><div class="section-head"><div><div class="overline">THE LITTLE WISHLIST CLUB</div><h2>Mau titip apa hari ini?</h2><p>Semua yang kamu butuhkan, dalam satu rumah.</p></div><span class="hand-note">made for your collecting era</span></div><div class="service-grid">@foreach([['bag','/shop','01','Cari favoritmu','PO baru dan ready stock pilihan.'],['calc','/calculator','02','Hitung dulu, tenang kemudian','Estimasi harga dari berbagai negara.'],['parcel','/tracking','03','Ikuti perjalanan paket','Cek kabar batch dan status barang.'],['chat','/team','04','Cerita ke admin','Bingung mulai dari mana? Kami bantu.']] as [$icon,$url,$n,$title,$desc])<a class="service-card" href="{{ $url }}"><span class="service-top"><x-encoer-icon :name="$icon"/><small>{{ $n }}</small></span><h3>{{ $title }}</h3><p>{{ $desc }}</p><span class="service-link">Yuk, lihat <x-encoer-icon name="arrow"/></span></a>@endforeach</div></section>
 <section class="container encoer-section">
-  <div class="section-head"><div><div class="overline">OPEN PRE-ORDER</div><h2>Event yang sedang dibuka</h2><p>Buka event untuk melihat koleksi dan periode pemesanannya.</p></div></div>
+  <div class="section-head"><div><div class="overline">KOLEKSI EVENT</div><h2>Event yang sedang dibuka</h2><p>Buka event untuk melihat barang ready stock dan pre-order yang tersedia.</p></div></div>
   <div class="lotus-events">
     @forelse($events as $event)
       <a class="lotus-event card" href="{{ route('lotus.event', $event) }}">
@@ -14,7 +14,7 @@
         <div><h3>{{ $event->name }}</h3><span>Lihat koleksi</span></div>
       </a>
     @empty
-      <div class="card empty">Belum ada event PO yang dibuka.</div>
+      <div class="card empty">Belum ada event yang dibuka.</div>
     @endforelse
   </div>
   <div class="section-head"><div><h2>Jelajahi katalog</h2><p>Pilih fandom, pre-order, atau lokasi stok untuk menemukan barang incaranmu.</p></div></div>

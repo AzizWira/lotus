@@ -119,7 +119,9 @@ class CrudLifecycleTest extends TestCase
         $this->post('/owner/tracking',$data)->assertSessionHasNoErrors();
         $shipment=Shipment::firstOrFail();$this->assertFalse((bool)$shipment->visible_publicly);
         $this->get('/tracking')->assertDontSee('PO-STAFF-1');
-        $this->get('/owner/tracking')->assertOk()->assertSee(route('owner.tracking.update',$shipment),false)->assertSee('Hapus tracking');
+        $this->get('/owner/tracking')->assertOk()->assertSee(route('owner.tracking.edit',$shipment),false);
+        $this->get(route('owner.tracking.edit',$shipment))->assertOk()
+            ->assertSee(route('owner.tracking.update',$shipment),false)->assertSee('Hapus tracking');
         $data['reference']='PO-STAFF-EDIT';$data['country_id']=$jp->id;$data['visible_publicly']=1;
         $this->patch(route('owner.tracking.update',$shipment),$data)->assertSessionHasNoErrors();
         $this->assertSame($jp->id,$shipment->fresh()->country_id);

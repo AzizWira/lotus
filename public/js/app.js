@@ -353,7 +353,10 @@
     if(event.defaultPrevented || form.method==='dialog' || form.dataset.confirmed==='1') return;
 
     const otherDirty=otherDirtyForms(form);
-    const explicitMessage=form.dataset.confirm||'';
+    const targetEmail=form.hasAttribute('data-confirm-merge') ? q('[name="target_email"]',form)?.value.trim() : '';
+    const explicitMessage=targetEmail
+      ? `Yakin ingin menggabungkan data ke ${targetEmail}? Order, tagihan, dan pembayaran akan dipindahkan. Kamu bisa mengurungkan tindakan ini selama 10 detik.`
+      : form.dataset.confirm||'';
     let message=explicitMessage;
     let title=form.dataset.confirmTitle||'Konfirmasi';
 
@@ -517,6 +520,35 @@
     if(activeSubmission?.completed) submissionTokens.delete(activeSubmission.form);
     unlockSubmission();
   });
+
+  const mergeCountdown=q('[data-merge-countdown]');
+  const mergeComplete=q('[data-merge-complete]');
+  if(mergeCountdown && mergeComplete){
+    const cancelForm=q('[data-merge-cancel]');
+    const cancelButton=q('button[type="submit"]',cancelForm||document);
+    const completeButton=q('button[type="submit"]',mergeComplete);
+    const deadline=performance.now()+Number(mergeCountdown.dataset.mergeCountdown);
+    let cancelling=false;
+    cancelForm?.addEventListener('submit',()=>{
+      cancelling=true;
+      mergeCountdown.textContent='Mengurungkan penggabungan…';
+    });
+    const updateCountdown=()=>{
+      const remaining=deadline-performance.now();
+      if(remaining>0){
+        if(!cancelling) mergeCountdown.textContent=`Data akan digabung dalam ${Math.min(10,Math.ceil(remaining/1000))} detik.`;
+        window.setTimeout(updateCountdown,Math.min(250,remaining));
+        return;
+      }
+      if(cancelForm) cancelButton.disabled=true;
+      completeButton.disabled=false;
+      if(!cancelling){
+        mergeCountdown.textContent='Waktu urungkan telah berakhir. Memeriksa hasil…';
+        mergeComplete.requestSubmit();
+      }
+    };
+    updateCountdown();
+  }
 
   const proofInput=q('[data-proof-input]');
   const proofPreview=q('[data-proof-preview]');

@@ -9,7 +9,6 @@ use Illuminate\Database\QueryException;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Storage;
-use Illuminate\Validation\Rule;
 use Illuminate\Validation\ValidationException;
 
 class CustomerController extends Controller
@@ -140,44 +139,6 @@ class CustomerController extends Controller
             : 'Customer yang belum pernah bertransaksi berhasil dihapus permanen.';
 
         return redirect()->route('owner.customers.index')->with('success', $message);
-    }
-
-    public function merge(Request $request, User $customer)
-    {
-        abort_unless($customer->role === 'customer', 404);
-        $request->merge(['target_email' => strtolower(trim((string) $request->input('target_email')))]);
-        $data = $request->validate([
-            'target_email' => ['required', 'email', Rule::exists('users', 'email')->where(fn ($q) => $q->where('role', 'customer')->where('active', true))],
-        ]);
-
-        $target = User::where('role', 'customer')->where('active', true)->where('email', $data['target_email'])->firstOrFail();
-        abort_if($target->id === $customer->id, 422, 'Target customer harus berbeda.');
-
-        DB::transaction(function () use ($customer, $target) {
-            // Termasuk data yang sudah soft-delete agar tidak meninggalkan foreign key tersembunyi.
-            Order::withTrashed()->where('customer_id', $customer->id)->update(['customer_id' => $target->id]);
-            Invoice::withTrashed()->where('customer_id', $customer->id)->update(['customer_id' => $target->id]);
-            Payment::withTrashed()->where('customer_id', $customer->id)->update(['customer_id' => $target->id]);
-            OrderDeletionRequest::where('customer_id', $customer->id)->update(['customer_id' => $target->id]);
-
-            DB::table('notifications')
-                ->where('notifiable_type', User::class)
-                ->where('notifiable_id', $customer->id)
-                ->update(['notifiable_id' => $target->id]);
-
-            if (!$target->customerProfile && $customer->customerProfile) {
-                $customer->customerProfile->update(['user_id' => $target->id]);
-            } elseif ($customer->customerProfile) {
-                if ($target->customerProfile && !$target->customerProfile->legacy_name) {
-                    $target->customerProfile->update(['legacy_name' => $customer->customerProfile->legacy_name]);
-                }
-                $customer->customerProfile->delete();
-            }
-
-            $customer->delete();
-        });
-
-        return redirect()->route('owner.customers.show', $target)->with('success', 'Data customer lama berhasil digabungkan.');
     }
 
     public function show(User $customer)
